@@ -14,7 +14,7 @@ describe("resolveTileConfig", () => {
   });
 
   it("falls back to OpenStreetMap when the key is rejected", async () => {
-    for (const status of [401, 403]) {
+    for (const status of [401, 402, 403, 429]) {
       const config = await resolveTileConfig(respond(status));
       expect(config.url).toContain("openstreetmap.org");
     }

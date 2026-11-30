@@ -44,3 +44,24 @@ export function getTileConfig(): TileConfig {
   if (env.maptilerKey) return maptilerConfig(env.maptilerKey);
   return osmConfig;
 }
+
+/**
+ * Checks that the MapTiler key is accepted before the map relies on it. A rejected key
+ * (revoked, or not allowed on this address) still returns a picture that says "Invalid key",
+ * so the browser never reports an error: the status is the only tell. On a rejection this
+ * returns the OpenStreetMap layer instead so the map is never covered in error tiles. A
+ * network failure keeps MapTiler, since that says nothing about the key.
+ */
+export async function resolveTileConfig(
+  fetchFn: typeof fetch = fetch
+): Promise<TileConfig> {
+  const config = getTileConfig();
+  if (!env.maptilerKey) return config;
+  try {
+    const res = await fetchFn(config.url.replace("{z}/{x}/{y}", "0/0/0"));
+    if (res.status === 401 || res.status === 403) return osmConfig;
+  } catch {
+    // Offline or blocked: leave the choice as it is.
+  }
+  return config;
+}

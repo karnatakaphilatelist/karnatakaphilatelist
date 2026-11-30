@@ -19,7 +19,7 @@ import {
 import { clusterPoints } from "@/lib/cluster";
 import { MAP_START_CENTER, MAP_START_ZOOM } from "@/lib/constants";
 import { hasCoordinates } from "@/lib/office-status";
-import { getTileConfig } from "@/lib/map-tiles";
+import { getTileConfig, resolveTileConfig, type TileConfig } from "@/lib/map-tiles";
 import type { Coordinates, OfficeWithStatus } from "@/types";
 
 interface OfficeMapProps {
@@ -229,6 +229,18 @@ export function OfficeMap({
   active = true,
   detailOpen = false,
 }: OfficeMapProps) {
+  const [tiles, setTiles] = useState<TileConfig>(getTileConfig);
+  // Swap to OpenStreetMap if MapTiler rejects the key, instead of showing "Invalid key" tiles.
+  useEffect(() => {
+    let cancelled = false;
+    resolveTileConfig().then((config) => {
+      if (!cancelled) setTiles(config);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <MapContainer
       center={[MAP_START_CENTER.lat, MAP_START_CENTER.lng]}
@@ -244,9 +256,9 @@ export function OfficeMap({
       whenReady={onReady}
     >
       <TileLayer
-        attribution={getTileConfig().attribution}
-        url={getTileConfig().url}
-        maxZoom={getTileConfig().maxZoom}
+        attribution={tiles.attribution}
+        url={tiles.url}
+        maxZoom={tiles.maxZoom}
       />
       <ZoomControl position="topleft" />
       <KeepSized active={active} detailOpen={detailOpen} />

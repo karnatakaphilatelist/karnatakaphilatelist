@@ -12,6 +12,7 @@ import {
   CheckIcon,
   ClockIcon,
   CloseIcon,
+  PlusIcon,
   FlagIcon,
   AlertIcon,
   NavigationIcon,
@@ -83,19 +84,33 @@ function EmptyState({
   icon,
   title,
   description,
+  onAdd,
 }: {
   icon: ReactNode;
   title: string;
   description: string;
+  /** When set, the icon becomes an add button and the title is its label. */
+  onAdd?: () => void;
 }) {
   return (
     <div className="flex flex-col items-center px-4 py-4 text-center">
-      <span
-        aria-hidden
-        className="mb-3 grid size-14 place-items-center rounded-full bg-ink/[0.04] text-muted"
-      >
-        {icon}
-      </span>
+      {onAdd ? (
+        <button
+          type="button"
+          onClick={onAdd}
+          aria-label={title}
+          className="mb-3 grid size-14 place-items-center rounded-full bg-gradient-to-b from-[#e0334a] to-postal text-white shadow-[inset_0_1.5px_0_rgb(255_255_255/0.35),0_8px_18px_-8px_rgb(207_24_48/0.7)] active:scale-[0.97]"
+        >
+          <PlusIcon className="size-7" strokeWidth={2.4} />
+        </button>
+      ) : (
+        <span
+          aria-hidden
+          className="mb-3 grid size-14 place-items-center rounded-full bg-ink/[0.04] text-muted"
+        >
+          {icon}
+        </span>
+      )}
       <p className="text-[15px] font-semibold">{title}</p>
       <p className="mt-1 max-w-[260px] text-[13px] leading-[18px] text-muted">
         {description}
@@ -369,45 +384,68 @@ export function OfficeDetail({
                   title="No notes yet"
                   description="Visit this office and stamp your passport to start adding notes and photos."
                 />
-              ) : visit.note ? (
-                <div className="overflow-hidden rounded-2xl border border-ink/[0.06] bg-ink/[0.02]">
-                  <p className="whitespace-pre-line px-4 py-3 text-sm leading-[21px]">
-                    {visit.note}
-                  </p>
-                </div>
+              ) : visit.note || visit.photoPath ? (
+                <>
+                  {onEditVisit ? (
+                    <button
+                      type="button"
+                      onClick={() => onEditVisit(office.id)}
+                      className="mb-3 flex w-full items-center justify-center gap-1.5 rounded-full border-[1.5px] border-ink/10 py-3 text-[13px] font-semibold text-[#2f4aa8]"
+                    >
+                      <PlusIcon className="size-4" strokeWidth={2.4} />
+                      Edit note & photo
+                    </button>
+                  ) : null}
+                  {visit.note ? (
+                    <div className="overflow-hidden rounded-2xl border border-ink/[0.06] bg-ink/[0.02]">
+                      <p className="whitespace-pre-line px-4 py-3 text-sm leading-[21px]">
+                        {visit.note}
+                      </p>
+                    </div>
+                  ) : null}
+                </>
               ) : (
                 <EmptyState
                   icon={<NoteIcon className="size-7" strokeWidth={1.5} />}
-                  title="No notes yet"
-                  description="Add a note or photo from your visit — only you can see it unless you make it public."
+                  title="Add a note"
+                  description="Add a note or photo from your visit. Only you can see it unless you make it public."
+                  onAdd={onEditVisit ? () => onEditVisit(office.id) : undefined}
                 />
               )}
-              {visit && onEditVisit ? (
-                <button
-                  type="button"
-                  onClick={() => onEditVisit(office.id)}
-                  className="mt-2 text-[13px] font-semibold text-[#2f4aa8]"
-                >
-                  {visit.note || visit.photoPath
-                    ? "Edit note & photo"
-                    : "Add a note"}
-                </button>
-              ) : null}
             </>
           ) : null}
 
           {activeTab === "public" ? (
             <>
+              {visit && onEditVisit && publicNotes && publicNotes.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => onEditVisit(office.id)}
+                  className="mb-3 flex w-full items-center justify-center gap-1.5 rounded-full border-[1.5px] border-ink/10 py-3 text-[13px] font-semibold text-postal"
+                >
+                  <GlobeIcon className="size-4" strokeWidth={2} />
+                  Write a public note
+                </button>
+              ) : null}
               {publicNotes === null ? (
                 <p className="py-4 text-center text-sm text-muted">
                   Loading public notes…
                 </p>
               ) : publicNotes.length === 0 ? (
-                <EmptyState
-                  icon={<GlobeIcon className="size-7" strokeWidth={1.5} />}
-                  title="No public notes yet"
-                  description="Tips and photos other collectors choose to share publicly will show up here."
-                />
+                visit && onEditVisit ? (
+                  <EmptyState
+                    icon={<GlobeIcon className="size-7" strokeWidth={1.5} />}
+                    title="Add a public note"
+                    description="Be the first to share a tip or photo about this office with other collectors."
+                    onAdd={() => onEditVisit(office.id)}
+                  />
+                ) : (
+                  <EmptyState
+                    icon={<GlobeIcon className="size-7" strokeWidth={1.5} />}
+                    title="No public notes yet"
+                    description="Stamp your passport here to be the first to share a tip or photo with other collectors."
+                  />
+                )
               ) : (
                 <div>
                   {publicNotes.map((note) => (
@@ -415,20 +453,6 @@ export function OfficeDetail({
                   ))}
                 </div>
               )}
-              {visit && onEditVisit ? (
-                <button
-                  type="button"
-                  onClick={() => onEditVisit(office.id)}
-                  className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full border-[1.5px] border-ink/10 py-3 text-[13px] font-semibold text-postal"
-                >
-                  <GlobeIcon className="size-4" strokeWidth={2} />
-                  Write a public note
-                </button>
-              ) : !visit ? (
-                <p className="mt-3 text-center text-[13px] text-muted">
-                  Stamp your passport here to write a public note.
-                </p>
-              ) : null}
             </>
           ) : null}
         </div>

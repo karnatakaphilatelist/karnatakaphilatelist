@@ -8,7 +8,7 @@ on:
     inputs:
       maxzoom:
         description: Highest zoom stored (the map enlarges beyond it)
-        default: "12"
+        default: "11"
 
 permissions:
   contents: write
@@ -42,7 +42,7 @@ jobs:
       - name: Extract south India
         run: |
           ./pmtiles extract "${{ steps.src.outputs.url }}" south-india.pmtiles \
-            --bbox=73.5,7.5,80.8,18.8 --maxzoom=${{ inputs.maxzoom }}
+            --bbox=73.9,7.9,80.5,18.6 --maxzoom=${{ inputs.maxzoom }}
           ./pmtiles show south-india.pmtiles | head -20
           ls -l south-india.pmtiles
 

@@ -23,10 +23,10 @@ export function StatusBadge({
 }) {
   return (
     <span
-      className={`inline-flex min-h-6 shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-bold uppercase leading-[14px] tracking-[0.14em] ${STYLES[status]}`}
+      className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full py-1.5 pl-2 pr-3 text-sm font-medium leading-5 ${STYLES[status]}`}
     >
       {status === "visited" ? (
-        <CheckIcon className="size-3.5" strokeWidth={3.2} />
+        <CheckIcon className="size-4" strokeWidth={3} />
       ) : (
         <span aria-hidden className="size-1.5 rounded-full bg-current" />
       )}

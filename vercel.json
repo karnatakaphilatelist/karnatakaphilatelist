@@ -1,3 +1,11 @@
 {
-  "git": { "deploymentEnabled": { "map-tiles": false } }
+  "git": { "deploymentEnabled": { "map-tiles": false } },
+  "redirects": [
+    {
+      "source": "/((?!\\.well-known/).*)",
+      "has": [{ "type": "host", "value": "www.philatrail.com" }],
+      "destination": "https://philatrail.com/$1",
+      "permanent": true
+    }
+  ]
 }

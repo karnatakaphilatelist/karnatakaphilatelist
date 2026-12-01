@@ -10,6 +10,7 @@ import { useToast } from "@/components/providers/ToastProvider";
 import { useVisits } from "@/components/providers/VisitsProvider";
 import {
   CheckIcon,
+  ClockIcon,
   CloseIcon,
   FlagIcon,
   AlertIcon,
@@ -61,9 +62,9 @@ function headlineClass(name: string): string {
 
 /** A small round glass button with a label underneath: the quiet actions of the card. */
 const ROUND_BTN =
-  "kp-glass grid size-14 place-items-center rounded-full text-ink";
+  "kp-glass grid size-12 place-items-center rounded-full text-ink";
 const ROUND_LABEL =
-  "text-[11px] font-semibold uppercase leading-3 tracking-[0.1em] text-muted";
+  "text-xs font-medium leading-4 text-muted";
 
 type DetailTab = "about" | "notes" | "public";
 
@@ -107,8 +108,9 @@ function EmptyState({
 function VerifiedBadge() {
   return (
     <span
+      role="img"
       aria-label="Stamped — verified"
-      className="mt-2.5 inline-block size-6 shrink-0"
+      className="ml-[0.16em] inline-block size-[0.56em] align-baseline"
     >
       <svg
         viewBox="0 0 24 24"
@@ -201,86 +203,85 @@ export function OfficeDetail({
       {/* Scrollable content */}
       <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-3">
         {/* ── Name row + verified badge + close ── */}
-        <div className="flex items-start justify-between gap-3 pt-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <h2
-              className={`-ml-0.5 min-w-0 font-medium uppercase tracking-[0.01em] ${headlineClass(
-                office.name
-              )}`}
-            >
-              {office.name}
-            </h2>
+        <div className="relative pt-2">
+          {/* The tick is inline with the name so it shares its baseline and wraps with it. */}
+          <h2
+            className={`-ml-0.5 min-w-0 pr-12 font-medium uppercase tracking-[0.01em] [text-wrap:balance] ${headlineClass(
+              office.name
+            )}`}
+          >
+            {office.name}
             {visit ? <VerifiedBadge /> : null}
-          </div>
+          </h2>
+          {/* 44px hit area around a 32px visual. */}
           <button
             type="button"
             onClick={handleClose}
             aria-label="Close post office details"
-            className="kp-glass grid size-8 shrink-0 place-items-center rounded-full text-ink"
+            className="absolute -right-1.5 -top-0.5 grid size-11 place-items-center rounded-full text-ink"
           >
-            <CloseIcon className="size-[11px]" strokeWidth={2.8} />
+            <span className="kp-glass grid size-8 place-items-center rounded-full">
+              <CloseIcon className="size-[11px]" strokeWidth={2.8} />
+            </span>
           </button>
         </div>
 
-        {/* ── Meta: district · pincode · distance ── */}
-        <p className="mt-2 flex items-center gap-3 text-sm leading-5 text-muted">
-          <span>{office.district}</span>
-          <span aria-hidden className="h-3.5 w-px bg-[#b8861b]" />
-          <span className="font-mono tracking-[0.08em]">
-            {office.pincode || "No pincode"}
-          </span>
-          {office.distanceKm !== null ? (
-            <>
-              <span aria-hidden className="h-3.5 w-px bg-[#b8861b]" />
-              <span className="font-mono text-[13px] font-bold uppercase">
-                {formatDistance(office.distanceKm)}
+        {/* ── Info row: left (place, hours, status) | right (PPC image) ──
+            Always side by side. The image is a fixed tile so odd-shaped
+            postmarks never change the layout, and its top lines up with the
+            district line. */}
+        <div className="mt-3 flex items-start justify-between gap-4">
+          <div className="flex min-w-[150px] flex-1 flex-col items-start">
+            {/* district · pincode · distance */}
+            <p className="flex items-center gap-3 text-base leading-6">
+              <span>{office.district}</span>
+              <span aria-hidden className="h-4 w-px bg-[#b8861b]" />
+              <span className="font-mono text-[15px] tracking-[0.08em]">
+                {office.pincode || "No pincode"}
               </span>
-            </>
-          ) : null}
-        </p>
+              {office.distanceKm !== null ? (
+                <>
+                  <span aria-hidden className="h-4 w-px bg-[#b8861b]" />
+                  <span className="font-mono text-[13px] font-bold uppercase">
+                    {formatDistance(office.distanceKm)}
+                  </span>
+                </>
+              ) : null}
+            </p>
 
-        <CounterHours />
+            <CounterHours />
 
-        {/* ── Status row: left (badge + proximity/progress) | right (PPC image) ──
-            Always side by side — the image never pushes the badge to its own line.
-            The left column has a floor just wide enough for the status badge, so on
-            a narrow phone it's the "Check if you're here" button (the widest thing
-            in this column) that wraps to a second line and the pill grows taller to
-            fit it (see ProximityButton's min-h), never the row as a whole. */}
-        <div className="mt-3 flex items-start justify-between gap-3">
-          <div className="flex min-w-[150px] flex-1 flex-col items-start gap-2">
-            <StatusBadge
-              status={office.status}
-              stampedOn={visit ? formatVisitDate(visit.visitedAt) : undefined}
-            />
-            {visit ? (
-              <p className="text-xs leading-4">
-                {collected && total ? (
-                  <>
-                    Your <b className="font-semibold">{ordinal(collected)}</b>{" "}
-                    stamp
-                    {stateName ? ` in ${stateName}` : ""}.{" "}
-                    {Math.max(total - collected, 0)} to go.
-                  </>
-                ) : (
-                  "Stamped in your passport."
-                )}
-              </p>
-            ) : (
-              <ProximityButton
-                km={office.distanceKm}
-                onCheckDistance={onCheckDistance}
+            <div className="mt-4 flex flex-col items-start gap-2">
+              <StatusBadge
+                status={office.status}
+                stampedOn={visit ? formatVisitDate(visit.visitedAt, false) : undefined}
               />
-            )}
+              {visit ? (
+                <p className="text-sm leading-5 text-muted tabular-nums">
+                  {collected && total ? (
+                    <>
+                      <b className="font-medium text-ink">{ordinal(collected)}</b>{" "}
+                      of {total}
+                      {stateName ? ` in ${stateName}` : ""}
+                    </>
+                  ) : (
+                    "Stamped in your passport"
+                  )}
+                </p>
+              ) : (
+                <ProximityButton
+                  km={office.distanceKm}
+                  onCheckDistance={onCheckDistance}
+                />
+              )}
+            </div>
           </div>
-          {/* PPC image — always full colour; the green badge is the visited indicator.
-              Nudged up slightly so its top visually lines up with the status badge/text
-              rather than the (slightly padded) edge of its own frame. */}
+          {/* PPC image: always full colour; the tick by the name is the visited indicator. */}
           <StampThumb
             path={office.stampImagePath}
             status="visited"
-            natural
-            className="-mt-1 shrink-0 rounded-2xl border border-ink/10 shadow-[0_2px_8px_rgba(22,32,79,0.06)]"
+            fixed
+            className="size-[152px] shrink-0 rounded-2xl border border-ink/10 shadow-[0_2px_8px_rgba(22,32,79,0.06)]"
           />
         </div>
 
@@ -294,9 +295,9 @@ export function OfficeDetail({
           <button
             type="button"
             onClick={() => setActiveTab("about")}
-            className={`relative flex-1 py-2.5 pb-2 text-[13px] font-semibold ${
+            className={`relative min-h-11 flex-1 py-2.5 text-sm font-medium ${
               activeTab === "about"
-                ? "font-bold text-ink after:absolute after:inset-x-4 after:-bottom-px after:h-[2.5px] after:rounded-sm after:bg-ink"
+                ? "text-ink after:absolute after:inset-x-4 after:-bottom-px after:h-[2.5px] after:rounded-sm after:bg-ink"
                 : "text-muted"
             }`}
           >
@@ -305,9 +306,9 @@ export function OfficeDetail({
           <button
             type="button"
             onClick={() => setActiveTab("notes")}
-            className={`relative flex-1 py-2.5 pb-2 text-[13px] font-semibold ${
+            className={`relative min-h-11 flex-1 py-2.5 text-sm font-medium ${
               activeTab === "notes"
-                ? "font-bold text-ink after:absolute after:inset-x-4 after:-bottom-px after:h-[2.5px] after:rounded-sm after:bg-ink"
+                ? "text-ink after:absolute after:inset-x-4 after:-bottom-px after:h-[2.5px] after:rounded-sm after:bg-ink"
                 : "text-muted"
             }`}
           >
@@ -321,9 +322,9 @@ export function OfficeDetail({
           <button
             type="button"
             onClick={() => setActiveTab("public")}
-            className={`relative flex-1 py-2.5 pb-2 text-[13px] font-semibold ${
+            className={`relative min-h-11 flex-1 py-2.5 text-sm font-medium ${
               activeTab === "public"
-                ? "font-bold text-ink after:absolute after:inset-x-4 after:-bottom-px after:h-[2.5px] after:rounded-sm after:bg-ink"
+                ? "text-ink after:absolute after:inset-x-4 after:-bottom-px after:h-[2.5px] after:rounded-sm after:bg-ink"
                 : "text-muted"
             }`}
           >
@@ -350,7 +351,7 @@ export function OfficeDetail({
                     <button
                       type="button"
                       onClick={() => setAboutExpanded(true)}
-                      className="mt-1 text-[13px] font-semibold text-[#2f4aa8]"
+                      className="-mb-2 flex min-h-11 items-center text-sm font-medium text-[#2f4aa8]"
                     >
                       Read more
                     </button>
@@ -440,10 +441,10 @@ export function OfficeDetail({
             <button
               type="button"
               onClick={() => void handleShare()}
-              className="flex h-14 flex-1 items-center justify-center gap-2.5 rounded-[28px] bg-gradient-to-b from-[#e0334a] to-postal text-base font-bold uppercase tracking-[0.14em] text-white shadow-[inset_0_1.5px_0_rgb(255_255_255/0.35),0_8px_18px_-8px_rgb(207_24_48/0.7)]"
+              className="flex h-14 flex-1 items-center justify-center gap-2.5 rounded-[28px] bg-gradient-to-b from-[#e0334a] to-postal text-base font-semibold text-white shadow-[inset_0_1.5px_0_rgb(255_255_255/0.35),0_8px_18px_-8px_rgb(207_24_48/0.7)]"
             >
               <ShareIcon className="size-5" strokeWidth={2.8} />
-              Share stamp
+              Share your postmark
             </button>
             <div className="flex w-14 flex-none flex-col items-center gap-2">
               <Link
@@ -462,7 +463,7 @@ export function OfficeDetail({
             <button
               type="button"
               onClick={() => onMarkVisited(office.id)}
-              className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[28px] bg-gradient-to-b from-[#e0334a] to-postal pl-1 text-base font-bold uppercase tracking-[0.14em] text-white shadow-[inset_0_1.5px_0_rgb(255_255_255/0.35),0_8px_18px_-8px_rgb(207_24_48/0.7)]"
+              className="flex h-14 flex-1 items-center justify-center gap-2 rounded-[28px] bg-gradient-to-b from-[#e0334a] to-postal pl-1 text-base font-semibold text-white shadow-[inset_0_1.5px_0_rgb(255_255_255/0.35),0_8px_18px_-8px_rgb(207_24_48/0.7)]"
             >
               <CheckIcon className="size-5" strokeWidth={2.8} />
               Stamp it
@@ -502,9 +503,9 @@ export function OfficeDetail({
         <button
           type="button"
           onClick={() => setShowContribute(true)}
-          className="mt-2 flex w-full items-center justify-center gap-1.5 py-3 text-[13px] text-muted"
+          className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 text-sm text-muted"
         >
-          <AlertIcon className="size-3.5" />
+          <AlertIcon className="size-4" />
           Something wrong? Help improve this
         </button>
       </div>
@@ -588,14 +589,14 @@ function ProximityButton({
 }
 
 const COUNTER_TONE: Record<CounterState, string> = {
-  open: "text-visited-ink",
+  open: "text-ink",
   lunch: "text-warn",
   closed: "text-muted",
 };
 
 /**
  * One line, never wrapping, so the stamp image below it keeps its place:
- * "Timings: 9 AM – 5 PM · OPEN". Hours are placeholders (lib/counter-hours.ts).
+ * "Open · 9 AM – 5 PM". Hours are placeholders (lib/counter-hours.ts).
  * Computed after mount so server and client never disagree about the time.
  */
 function CounterHours() {
@@ -608,9 +609,13 @@ function CounterHours() {
   }, []);
   if (!status) return null;
   return (
-    <p className="mt-2 truncate text-[13px] leading-5 text-muted" data-testid="counter-hours">
-      Timings: {status.hours} ·{" "}
-      <b className={`font-bold tracking-[0.04em] ${COUNTER_TONE[status.state]}`}>{status.word}</b>
+    <p className="mt-1 flex items-center gap-2 text-sm leading-5 text-muted" data-testid="counter-hours">
+      <ClockIcon className="size-4 shrink-0" />
+      <span className="truncate">
+        <b className={`font-medium ${COUNTER_TONE[status.state]}`}>{status.word.charAt(0) + status.word.slice(1).toLowerCase()}</b>
+        {" · "}
+        {status.hours}
+      </span>
     </p>
   );
 }

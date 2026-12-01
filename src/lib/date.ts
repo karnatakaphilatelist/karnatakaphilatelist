@@ -28,9 +28,10 @@ const MONTHS = [
   "Dec",
 ];
 
-/** "2026-11-06" as "6 Nov 2026". Anything that is not a plain ISO date is returned unchanged. */
-export function formatVisitDate(iso: string): string {
+/** "2026-11-06" as "6 Nov 2026" ("6 Nov" without the year). Anything that is not a plain ISO date is returned unchanged. */
+export function formatVisitDate(iso: string, withYear = true): string {
   if (!ISO_DATE_PATTERN.test(iso)) return iso;
   const [year, month, day] = iso.split("-");
-  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
+  const base = `${Number(day)} ${MONTHS[Number(month) - 1]}`;
+  return withYear ? `${base} ${year}` : base;
 }

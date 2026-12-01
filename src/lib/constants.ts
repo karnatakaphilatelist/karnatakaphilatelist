@@ -21,7 +21,7 @@ export const SITE_URL = "https://philatrail.com";
 export const OG_IMAGE = { url: "/og-image.png", width: 1024, height: 500, alt: "Philatrail" };
 
 /** Where people write to ask about their data or report a problem. Shown on the legal pages. */
-export const CONTACT_EMAIL = "karnatakaphilatelist@gmail.com";
+export const CONTACT_EMAIL = "philatrail@gmail.com";
 export const LEGAL_LAST_UPDATED = "17 November 2026";
 
 /** Shown in the footer of the passport and legal pages. */

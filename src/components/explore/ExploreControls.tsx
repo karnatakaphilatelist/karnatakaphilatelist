@@ -3,7 +3,7 @@ import {
   type StatusFilter,
 } from "@/components/explore/FilterChips";
 import { AccountAvatar } from "@/components/layout/AccountAvatar";
-import { SearchIcon } from "@/components/ui/icons";
+import { CloseIcon, SearchIcon } from "@/components/ui/icons";
 
 interface ExploreControlsProps {
   /** Distinguishes the input id when the controls are rendered twice (phone and desktop). */
@@ -41,15 +41,35 @@ export function ExploreControls({
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && query) onQueryChange("");
+          }}
+          // Without this the browser refills the box after a reload or Back while the screen's own state is empty.
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="search"
           placeholder={
             withAvatar
               ? "Search post offices"
               : "Search name, district or pincode"
           }
-          className={`kp-glass h-14 w-full rounded-full border-0 pl-14 text-base placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-            withAvatar ? "pr-14" : "pr-4"
+          className={`kp-glass h-14 w-full rounded-full border-0 pl-14 text-base placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink [&::-webkit-search-cancel-button]:hidden ${
+            withAvatar ? (query ? "pr-28" : "pr-14") : query ? "pr-14" : "pr-4"
           }`}
         />
+        {query ? (
+          <button
+            type="button"
+            onClick={() => onQueryChange("")}
+            aria-label="Clear search"
+            className={`absolute top-2 z-10 grid size-10 place-items-center rounded-full text-muted ${
+              withAvatar ? "right-14" : "right-2"
+            }`}
+          >
+            <CloseIcon className="size-3.5" strokeWidth={2.8} />
+          </button>
+        ) : null}
         {withAvatar ? (
           <div className="absolute right-2 top-2">
             <AccountAvatar />

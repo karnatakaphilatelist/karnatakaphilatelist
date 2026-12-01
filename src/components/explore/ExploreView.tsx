@@ -80,6 +80,26 @@ export function ExploreView({
       setQuery("");
     }
   }, [active]);
+  // A search left over from another state would show an empty list, so switching state starts clean.
+  function chooseState(code: Parameters<typeof choose>[0]) {
+    setQuery("");
+    choose(code);
+  }
+  // Editing the search drops a `?district=` link filter from the address, so a reload does not bring it back.
+  function changeQuery(next: string) {
+    setQuery(next);
+    if (next === "" && window.location.search.includes("district=")) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }
+  // Coming back through Back/forward cache must not show text the screen no longer remembers.
+  useEffect(() => {
+    function onShow(event: PageTransitionEvent) {
+      if (event.persisted) setQuery("");
+    }
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
   const setSheetOpen = (open: boolean) => setSnap(open ? 1 : 0);
   const [selectedId, setSelectedId] = useState<number | null>(
     initialSelectedId
@@ -373,7 +393,7 @@ export function ExploreView({
                 withAvatar
                 hideFilters
                 query={query}
-                onQueryChange={setQuery}
+                onQueryChange={changeQuery}
                 filter={filter}
                 onFilterChange={setFilter}
               />
@@ -387,7 +407,7 @@ export function ExploreView({
                   <StateSwitcher
                     states={states}
                     value={stateCode}
-                    onChange={choose}
+                    onChange={chooseState}
                     idSuffix="desktop"
                     title
                   />
@@ -410,7 +430,7 @@ export function ExploreView({
               <ExploreControls
                 idSuffix="desktop"
                 query={query}
-                onQueryChange={setQuery}
+                onQueryChange={changeQuery}
                 filter={filter}
                 onFilterChange={setFilter}
               />
@@ -452,7 +472,7 @@ export function ExploreView({
                   <StateSwitcher
                     states={states}
                     value={stateCode}
-                    onChange={choose}
+                    onChange={chooseState}
                     idSuffix="mobile"
                     title
                   />
@@ -541,7 +561,7 @@ export function ExploreView({
                 withAvatar
                 hideFilters={false}
                 query={query}
-                onQueryChange={setQuery}
+                onQueryChange={changeQuery}
                 filter={filter}
                 onFilterChange={setFilter}
               />

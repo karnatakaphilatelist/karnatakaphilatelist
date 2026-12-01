@@ -8,10 +8,10 @@ import { Appear } from "@/components/motion/Appear";
 import { SupportProjectSection } from "@/components/account/SupportProjectSection";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useToast } from "@/components/providers/ToastProvider";
-import { ChevronRightIcon } from "@/components/ui/icons";
+import { ChevronRightIcon, MailIcon } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/Sheet";
 import { readLiteMode, saveLiteMode } from "@/components/settings/lite-mode";
-import { COACH_EVENT, DISCLAIMER } from "@/lib/constants";
+import { COACH_EVENT, CONTACT_EMAIL, DISCLAIMER } from "@/lib/constants";
 import { shareContent } from "@/lib/share";
 import { getAvatarUrl, getDisplayName, getInitial } from "@/lib/user-display";
 
@@ -131,6 +131,15 @@ export function AccountView() {
             </div>
           )}
         </section>
+
+        <a
+          href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Philatrail feedback")}`}
+          className="kp-glass mt-4 flex min-h-14 items-center gap-3 rounded-3xl px-4 py-3 text-base font-medium"
+        >
+          <MailIcon className="size-5 shrink-0 text-postal" />
+          <span className="min-w-0 flex-1">Please share your feedback</span>
+          <ChevronRightIcon className="size-5 shrink-0 text-muted" />
+        </a>
 
         <Appear index={0}>
           <ul className="kp-glass mt-4 divide-y divide-[#785a1e]/12 overflow-hidden rounded-3xl">

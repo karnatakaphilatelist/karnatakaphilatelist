@@ -27,7 +27,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="philatrail.com" />
-                <data android:scheme="https" android:host="www.philatrail.com" />
             </intent-filter>
 
             <intent-filter>

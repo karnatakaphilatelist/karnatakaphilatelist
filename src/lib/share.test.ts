@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { progressShareText, shareContent } from "@/lib/share";
+import { officeShareContent, progressShareText, shareContent } from "@/lib/share";
+import type { PostOffice } from "@/types";
 
 const content = {
   title: "Philatrail",
@@ -39,5 +40,14 @@ describe("shareContent", () => {
       share: vi.fn().mockRejectedValue(new Error("boom")),
     });
     expect(await shareContent(content)).toBe("failed");
+  });
+});
+
+describe("officeShareContent", () => {
+  it("is a generic invite linking to the office page, with no sharer details", () => {
+    const office = { name: "Agumbe S.O", district: "Shivamogga", pincode: "577411" } as PostOffice;
+    const out = officeShareContent(office, "https://philatrail.com");
+    expect(out.text).toBe("Check out Agumbe S.O");
+    expect(out.url).toMatch(/^https:\/\/philatrail\.com\/offices\/.+\?ref=share$/);
   });
 });

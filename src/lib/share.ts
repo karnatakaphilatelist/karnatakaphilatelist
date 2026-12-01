@@ -1,4 +1,6 @@
 import { isNativeApp } from "@/lib/native";
+import { officePath } from "@/lib/seo";
+import type { PostOffice } from "@/types";
 
 export type ShareResult = "shared" | "copied" | "failed";
 
@@ -6,6 +8,18 @@ interface ShareContent {
   title: string;
   text: string;
   url: string;
+}
+
+/** What gets shared for any office. Same for stamped and unstamped, so it never reveals the sharer's progress. */
+export function officeShareContent(
+  office: PostOffice,
+  origin: string
+): ShareContent {
+  return {
+    title: office.name,
+    text: `Check out ${office.name}`,
+    url: `${origin}${officePath(office)}?ref=share`,
+  };
 }
 
 /** The sentence shared from the passport page. */

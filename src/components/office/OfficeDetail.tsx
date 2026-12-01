@@ -28,7 +28,7 @@ import {
 import { hapticSelectionChanged } from "@/lib/haptics";
 import { formatVisitDate } from "@/lib/date";
 import { hasCoordinates } from "@/lib/office-status";
-import { shareContent } from "@/lib/share";
+import { officeShareContent, shareContent } from "@/lib/share";
 import { usePublicNotes } from "@/hooks/usePublicNotes";
 import { PublicNoteRow } from "@/components/office/PublicNoteRow";
 import type { OfficeWithStatus } from "@/types";
@@ -175,13 +175,9 @@ export function OfficeDetail({
   }
 
   async function handleShare() {
-    const result = await shareContent({
-      title: "Philatrail",
-      text: `I just stamped ${office.name}${
-        stateName ? ` in ${stateName}` : ""
-      } on Philatrail.`,
-      url: window.location.origin,
-    });
+    const result = await shareContent(
+      officeShareContent(office, window.location.origin)
+    );
     if (result === "copied")
       showToast({ message: "Copied. Paste it anywhere to share." });
     if (result === "failed")
@@ -486,6 +482,17 @@ export function OfficeDetail({
               <span className={ROUND_LABEL}>
                 {isPlanned ? "Planned" : "Plan"}
               </span>
+            </div>
+            <div className="flex w-14 flex-none flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleShare()}
+                aria-label={`Share ${office.name}`}
+                className={ROUND_BTN}
+              >
+                <ShareIcon className="size-[22px]" />
+              </button>
+              <span className={ROUND_LABEL}>Share</span>
             </div>
             {hasCoordinates(office) ? <RouteButton office={office} /> : null}
           </div>

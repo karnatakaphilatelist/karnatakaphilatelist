@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PublicNotes } from "@/components/office/PublicNotes";
 import { StampThumb } from "@/components/office/StampThumb";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { stampImageUrl } from "@/lib/stamp-image";
 import { DISCLAIMER, OG_IMAGE, SITE_URL } from "@/lib/constants";
 import { directionsUrl, formatDistance } from "@/lib/geo";
 import { getPostOffices } from "@/lib/offices";
@@ -37,6 +38,8 @@ export async function generateMetadata(
   const stateCount = offices.filter((o) => o.state === office.state).length;
   const title = `${office.name}, ${office.district} (${office.pincode})`;
   const description = `${office.name} post office in ${office.district}, ${state}, pincode ${office.pincode}. One of the ${stateCount} post offices in ${state}'s Philately Passport: how the visit works and which offices are nearby.`;
+  const stamp = stampImageUrl(office.stampImagePath);
+  const ogImage = stamp ? { url: stamp, alt: `${office.name} stamp` } : OG_IMAGE;
   return {
     title,
     description,
@@ -47,9 +50,9 @@ export async function generateMetadata(
       description,
       url: officePath(office),
       siteName: "Philatrail",
-      images: [OG_IMAGE],
+      images: [ogImage],
     },
-    twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
+    twitter: { card: "summary_large_image", images: [ogImage.url] },
   };
 }
 

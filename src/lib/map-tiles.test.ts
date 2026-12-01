@@ -1,29 +1,27 @@
 import { describe, expect, it, vi } from "vitest";
-
-vi.mock("@/lib/env", () => ({ env: { maptilerKey: "abc" } }));
-
-import { resolveTileConfig } from "@/lib/map-tiles";
+import { resolveTileSource } from "@/lib/map-tiles";
 
 const respond = (status: number) =>
   vi.fn(async () => ({ status }) as Response) as unknown as typeof fetch;
 
-describe("resolveTileConfig", () => {
-  it("keeps MapTiler when the key is accepted", async () => {
-    const config = await resolveTileConfig(respond(200));
-    expect(config.url).toContain("api.maptiler.com");
-  });
-
-  it("falls back to OpenStreetMap when the key is rejected", async () => {
-    for (const status of [401, 402, 403, 429]) {
-      const config = await resolveTileConfig(respond(status));
-      expect(config.url).toContain("openstreetmap.org");
+describe("resolveTileSource", () => {
+  it("uses our own tiles when the file can be read", async () => {
+    for (const status of [200, 206]) {
+      expect((await resolveTileSource(respond(status))).kind).toBe("vector");
     }
   });
 
-  it("keeps MapTiler when the check itself fails", async () => {
+  it("falls back to OpenStreetMap when the file is missing or refused", async () => {
+    for (const status of [403, 404, 500]) {
+      const source = await resolveTileSource(respond(status));
+      expect(source.kind).toBe("raster");
+    }
+  });
+
+  it("keeps our tiles when the check itself fails", async () => {
     const failing = vi.fn(async () => {
       throw new Error("offline");
     }) as unknown as typeof fetch;
-    expect((await resolveTileConfig(failing)).url).toContain("api.maptiler.com");
+    expect((await resolveTileSource(failing)).kind).toBe("vector");
   });
 });

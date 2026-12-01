@@ -11,7 +11,7 @@
  * On the web, it stays dormant so normal browser caching handles things.
  */
 
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const SHELL_CACHE = `shell-${CACHE_VERSION}`;
 const DATA_CACHE = `data-${CACHE_VERSION}`;
 const TILE_CACHE = `tiles-${CACHE_VERSION}`;
@@ -68,6 +68,8 @@ self.addEventListener("fetch", (event) => {
 
   // Skip non-GET, cross-origin (except tiles), and chrome-extension requests.
   if (request.method !== "GET") return;
+  // The map file is read in byte ranges (206), which the Cache API cannot store.
+  if (url.pathname.startsWith("/tiles/")) return;
   if (
     url.origin !== self.location.origin &&
     !url.hostname.includes("maptiler.com") &&

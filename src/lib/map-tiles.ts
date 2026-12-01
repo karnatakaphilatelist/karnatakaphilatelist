@@ -1,67 +1,61 @@
 /**
- * Map tile layer configuration.
+ * Map layer configuration.
  *
- * Uses MapTiler when NEXT_PUBLIC_MAPTILER_KEY is set (recommended — fast CDN,
- * no rate limits on a reasonable free tier), otherwise falls back to the free
- * OpenStreetMap tile servers (not suitable for production: rate-limited, no SLA).
+ * The base map is our own: a Karnataka + Tamil Nadu extract of OpenStreetMap, stored as a single
+ * PMTiles file in /public/tiles and drawn in the browser (protomaps-leaflet). No API key, no
+ * monthly quota. If that file cannot be read, the map falls back to the free OpenStreetMap tile
+ * servers, which are fine for a short outage but not meant for heavy use.
  *
- * To set up MapTiler:
- * 1. Create a free account at https://cloud.maptiler.com
- * 2. Copy your API key from Account → Keys
- * 3. Add NEXT_PUBLIC_MAPTILER_KEY=<your-key> to Vercel environment variables
- *    and to .env.local for local development
+ * The file is cut by the "Build map tiles" GitHub workflow from the open Protomaps build.
  */
-import { env } from "@/lib/env";
 
-export interface TileConfig {
+export const VECTOR_TILES_URL = "/tiles/south-india.pmtiles";
+
+export const MAP_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; <a href="https://protomaps.com">Protomaps</a>';
+
+export interface RasterConfig {
+  kind: "raster";
   url: string;
   attribution: string;
   maxZoom: number;
-  tileSize?: number;
-  zoomOffset?: number;
 }
 
-/** MapTiler's "Dataviz" style: clean, detail-rich, same OSM data, CDN-backed. */
-function maptilerConfig(key: string): TileConfig {
-  return {
-    url: `https://api.maptiler.com/maps/dataviz/{z}/{x}/{y}.png?key=${key}`,
-    attribution:
-      '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    maxZoom: 20,
-  };
-}
+export type TileSource =
+  | { kind: "vector"; url: string; attribution: string; maxZoom: number }
+  | RasterConfig;
 
-/** Free OpenStreetMap tile server — fallback only. Rate-limited, no SLA. */
-const osmConfig: TileConfig = {
+/** Free OpenStreetMap tile server: fallback only. Rate-limited, no SLA. */
+export const osmFallback: RasterConfig = {
+  kind: "raster",
   url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
   attribution:
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   maxZoom: 19,
 };
 
-/** Returns the best available tile configuration for the current environment. */
-export function getTileConfig(): TileConfig {
-  if (env.maptilerKey) return maptilerConfig(env.maptilerKey);
-  return osmConfig;
-}
+export const vectorSource: TileSource = {
+  kind: "vector",
+  url: VECTOR_TILES_URL,
+  attribution: MAP_ATTRIBUTION,
+  maxZoom: 20,
+};
 
 /**
- * Checks that the MapTiler key is accepted before the map relies on it. A rejected key
- * (revoked, over quota, or not allowed on this address) still returns a picture that says "Invalid key",
- * so the browser never reports an error: the status is the only tell. On a rejection this
- * returns the OpenStreetMap layer instead so the map is never covered in error tiles. A
- * network failure keeps MapTiler, since that says nothing about the key.
+ * Checks that our tile file can be read (a one-byte range request, which is how the viewer
+ * reads it) and otherwise returns the OpenStreetMap fallback. A network failure keeps the
+ * vector map: the browser will retry as the person pans.
  */
-export async function resolveTileConfig(
+export async function resolveTileSource(
   fetchFn: typeof fetch = fetch
-): Promise<TileConfig> {
-  const config = getTileConfig();
-  if (!env.maptilerKey) return config;
+): Promise<TileSource> {
   try {
-    const res = await fetchFn(config.url.replace("{z}/{x}/{y}", "0/0/0"));
-    if (res.status >= 400) return osmConfig; // 401/403 bad key, 402/429 over quota
+    const res = await fetchFn(VECTOR_TILES_URL, {
+      headers: { Range: "bytes=0-0" },
+    });
+    if (res.status >= 400) return osmFallback;
   } catch {
     // Offline or blocked: leave the choice as it is.
   }
-  return config;
+  return vectorSource;
 }

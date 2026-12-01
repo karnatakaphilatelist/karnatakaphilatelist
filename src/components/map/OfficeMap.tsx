@@ -19,7 +19,8 @@ import {
 import { clusterPoints } from "@/lib/cluster";
 import { MAP_START_CENTER, MAP_START_ZOOM } from "@/lib/constants";
 import { hasCoordinates } from "@/lib/office-status";
-import { getTileConfig, resolveTileConfig, type TileConfig } from "@/lib/map-tiles";
+import { VectorTileLayer } from "@/components/map/VectorTileLayer";
+import { resolveTileSource, vectorSource, type TileSource } from "@/lib/map-tiles";
 import type { Coordinates, OfficeWithStatus } from "@/types";
 
 interface OfficeMapProps {
@@ -229,11 +230,11 @@ export function OfficeMap({
   active = true,
   detailOpen = false,
 }: OfficeMapProps) {
-  const [tiles, setTiles] = useState<TileConfig>(getTileConfig);
-  // Swap to OpenStreetMap if MapTiler rejects the key, instead of showing "Invalid key" tiles.
+  const [tiles, setTiles] = useState<TileSource>(vectorSource);
+  // Use the free OpenStreetMap servers if our own tile file cannot be read.
   useEffect(() => {
     let cancelled = false;
-    resolveTileConfig().then((config) => {
+    resolveTileSource().then((config) => {
       if (!cancelled) setTiles(config);
     });
     return () => {
@@ -255,11 +256,15 @@ export function OfficeMap({
       zoomControl={false}
       whenReady={onReady}
     >
-      <TileLayer
-        attribution={tiles.attribution}
-        url={tiles.url}
-        maxZoom={tiles.maxZoom}
-      />
+      {tiles.kind === "vector" ? (
+        <VectorTileLayer url={tiles.url} attribution={tiles.attribution} />
+      ) : (
+        <TileLayer
+          attribution={tiles.attribution}
+          url={tiles.url}
+          maxZoom={tiles.maxZoom}
+        />
+      )}
       <ZoomControl position="topleft" />
       <KeepSized active={active} detailOpen={detailOpen} />
       <MapViewport

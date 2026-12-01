@@ -1,8 +1,6 @@
 import { SITE_URL } from "@/lib/constants";
 import { ARTICLES } from "@/lib/learn-articles";
 
-export const dynamic = "force-static";
-
 /** A plain-text guide to the site for AI assistants (llmstxt.org convention). */
 export function GET() {
   const learn = ARTICLES.map(

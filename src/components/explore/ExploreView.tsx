@@ -100,7 +100,8 @@ export function ExploreView({
     window.addEventListener("pageshow", onShow);
     return () => window.removeEventListener("pageshow", onShow);
   }, []);
-  const setSheetOpen = (open: boolean) => setSnap(open ? 1 : 0);
+  // Opening the list goes straight to the tall stop so more offices show; the middle stop is still reachable by dragging.
+  const setSheetOpen = (open: boolean) => setSnap(open ? 2 : 0);
   const [selectedId, setSelectedId] = useState<number | null>(
     initialSelectedId
   );
@@ -160,7 +161,7 @@ export function ExploreView({
     // A link is an event from outside this screen, so reacting to it here is the point of the effect.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setQuery(initialDistrict);
-    setSnap(1);
+    setSnap(2);
     // Only when the link changes; later edits to the search belong to the person.
   }, [initialDistrict]);
 

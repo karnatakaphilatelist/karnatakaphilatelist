@@ -436,9 +436,7 @@ export function ExploreView({
               />
             </Appear>
             {isReady ? (
-              <div
-                className={`md:mt-4 ${sheetOpen ? "" : "max-md:hidden"}`}
-              >
+              <div className={`md:mt-4 ${sheetOpen ? "" : "max-md:hidden"}`}>
                 <ProgressStrip
                   signedIn={isAuthLoading ? null : user !== null}
                   firstName={user ? getFirstName(user) : null}
@@ -452,30 +450,25 @@ export function ExploreView({
             ) : null}
             {/* Phone: panel header of direction D. Peek shows state + progress + "Show list"; open shows the list heading. */}
             <div className="flex items-center justify-between gap-3 pb-3 pt-1 md:hidden">
-              {sheetOpen ? (
-                <p
-                  className="flex items-center gap-3 whitespace-nowrap text-xs font-bold uppercase tracking-[0.18em] text-ink"
-                  aria-live="polite"
-                >
-                  {userLocation ? "Nearby" : "Post offices"}
-                  {visibleOffices.length !== offices.length ? (
-                    <>
-                      <span aria-hidden className="h-3.5 w-px bg-[#b8861b]" />
-                      <span className="text-muted">
-                        {visibleOffices.length} shown
-                      </span>
-                    </>
-                  ) : null}
-                </p>
-              ) : (
-                <div className="min-w-0">
-                  <StateSwitcher
-                    states={states}
-                    value={stateCode}
-                    onChange={chooseState}
-                    idSuffix="mobile"
-                    title
-                  />
+              <div className="min-w-0">
+                <StateSwitcher
+                  states={states}
+                  value={stateCode}
+                  onChange={chooseState}
+                  idSuffix="mobile"
+                  title
+                />
+                {sheetOpen ? (
+                  <p
+                    className="font-mono text-[13px] text-muted"
+                    aria-live="polite"
+                  >
+                    {userLocation ? "Nearest first · " : ""}
+                    {visibleOffices.length === offices.length
+                      ? `${offices.length} post offices`
+                      : `${visibleOffices.length} of ${offices.length} shown`}
+                  </p>
+                ) : (
                   <div className="flex items-center gap-2" aria-live="polite">
                     <div
                       role="progressbar"
@@ -504,27 +497,29 @@ export function ExploreView({
                       {offices.length} stamped
                     </span>
                   </div>
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={() => setSheetOpen(!sheetOpen)}
-                className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#785a1e]/12 px-[18px] text-sm font-bold text-ink"
-              >
-                {sheetOpen ? "Show map" : "Show list"}
-                <svg
-                  aria-hidden
-                  viewBox="0 0 20 20"
-                  className={`size-3.5 ${sheetOpen ? "" : "rotate-180"}`}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                )}
+              </div>
+              {sheetOpen ? null : (
+                <button
+                  type="button"
+                  onClick={() => setSheetOpen(true)}
+                  className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#785a1e]/12 px-[18px] text-sm font-bold text-ink"
                 >
-                  <path d="m5 7.5 5 5 5-5" />
-                </svg>
-              </button>
+                  Show list
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 20 20"
+                    className="size-3.5 rotate-180"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m5 7.5 5 5 5-5" />
+                  </svg>
+                </button>
+              )}
             </div>
             {/* Phone, list open: the filters sit right above the list, inside the panel. */}
             {sheetOpen ? (

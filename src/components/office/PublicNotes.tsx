@@ -14,7 +14,7 @@ export function PublicNotes({ officeId }: { officeId: number }) {
       </h2>
       <div className="mt-2">
         {notes.map((note) => (
-          <PublicNoteRow key={note.userId} note={note} />
+          <PublicNoteRow key={note.userId} note={note} officeId={officeId} />
         ))}
       </div>
     </section>

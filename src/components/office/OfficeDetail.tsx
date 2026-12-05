@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { counterStatus, type CounterState, type CounterStatus } from "@/lib/counter-hours";
+import {
+  counterStatus,
+  type CounterState,
+  type CounterStatus,
+} from "@/lib/counter-hours";
 import Link from "next/link";
 import { StampThumb } from "@/components/office/StampThumb";
 import { StatusBadge } from "@/components/office/StatusBadge";
@@ -64,8 +68,7 @@ function headlineClass(name: string): string {
 /** A small round glass button with a label underneath: the quiet actions of the card. */
 const ROUND_BTN =
   "kp-glass grid size-12 place-items-center rounded-full text-ink";
-const ROUND_LABEL =
-  "text-xs font-medium leading-4 text-muted";
+const ROUND_LABEL = "text-xs font-medium leading-4 text-muted";
 
 type DetailTab = "about" | "notes" | "public";
 
@@ -269,13 +272,17 @@ export function OfficeDetail({
             <div className="mt-4 flex flex-col items-start gap-2">
               <StatusBadge
                 status={office.status}
-                stampedOn={visit ? formatVisitDate(visit.visitedAt, false) : undefined}
+                stampedOn={
+                  visit ? formatVisitDate(visit.visitedAt, false) : undefined
+                }
               />
               {visit ? (
                 <p className="text-sm leading-5 text-muted tabular-nums">
                   {collected && total ? (
                     <>
-                      <b className="font-medium text-ink">{ordinal(collected)}</b>{" "}
+                      <b className="font-medium text-ink">
+                        {ordinal(collected)}
+                      </b>{" "}
                       of {total}
                       {stateName ? ` in ${stateName}` : ""}
                     </>
@@ -301,9 +308,7 @@ export function OfficeDetail({
         </div>
 
         {/* ── Proximity warning (when located but far away, unvisited only) ── */}
-        {!visit ? (
-          <ProximityWarning km={office.distanceKm} />
-        ) : null}
+        {!visit ? <ProximityWarning km={office.distanceKm} /> : null}
 
         {/* ── Tab bar: About · Notes · Public ── */}
         <div className="mt-3.5 flex border-b border-ink/[0.06]">
@@ -449,7 +454,11 @@ export function OfficeDetail({
               ) : (
                 <div>
                   {publicNotes.map((note) => (
-                    <PublicNoteRow key={note.userId} note={note} />
+                    <PublicNoteRow
+                      key={note.userId}
+                      note={note}
+                      officeId={office.id}
+                    />
                   ))}
                 </div>
               )}
@@ -471,11 +480,7 @@ export function OfficeDetail({
               Share your postmark
             </button>
             <div className="flex w-14 flex-none flex-col items-center gap-2">
-              <Link
-                href="/passport"
-                aria-label="Stamps"
-                className={ROUND_BTN}
-              >
+              <Link href="/passport" aria-label="Stamps" className={ROUND_BTN}>
                 <NoteIcon className="size-[22px]" />
               </Link>
               <span className={ROUND_LABEL}>Stamps</span>
@@ -495,7 +500,10 @@ export function OfficeDetail({
             <div className="flex w-14 flex-none flex-col items-center gap-2">
               <button
                 type="button"
-                onClick={() => { void hapticSelectionChanged(); togglePlanned(office.id); }}
+                onClick={() => {
+                  void hapticSelectionChanged();
+                  togglePlanned(office.id);
+                }}
                 aria-pressed={isPlanned}
                 aria-label={isPlanned ? "Remove from planned" : "Plan a visit"}
                 className={`${ROUND_BTN} ${
@@ -633,10 +641,15 @@ function CounterHours() {
   }, []);
   if (!status) return null;
   return (
-    <p className="mt-1 flex items-center gap-2 text-sm leading-5 text-muted" data-testid="counter-hours">
+    <p
+      className="mt-1 flex items-center gap-2 text-sm leading-5 text-muted"
+      data-testid="counter-hours"
+    >
       <ClockIcon className="size-4 shrink-0" />
       <span className="truncate">
-        <b className={`font-medium ${COUNTER_TONE[status.state]}`}>{status.word.charAt(0) + status.word.slice(1).toLowerCase()}</b>
+        <b className={`font-medium ${COUNTER_TONE[status.state]}`}>
+          {status.word.charAt(0) + status.word.slice(1).toLowerCase()}
+        </b>
         {" · "}
         {status.hours}
       </span>
@@ -645,11 +658,7 @@ function CounterHours() {
 }
 
 /** Warning banner shown below the status row when the person is far from the office. */
-function ProximityWarning({
-  km,
-}: {
-  km: number | null;
-}) {
+function ProximityWarning({ km }: { km: number | null }) {
   const state = proximity(km);
   if (state !== "away" || km === null) return null;
   return (

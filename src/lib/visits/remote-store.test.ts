@@ -4,6 +4,7 @@ import {
   fetchPublicVisitsForOffice,
   insertVisitIfMissing,
   mergeGuestVisits,
+  reportPublicNote,
   updateVisitDetails,
 } from "@/lib/visits/remote-store";
 import type { Visit } from "@/types";
@@ -171,5 +172,19 @@ describe("fetchPublicVisitsForOffice", () => {
     expect(await fetchPublicVisitsForOffice(ok, 1)).toEqual([]);
     const bad = { rpc: async () => ({ data: null, error: { message: "boom" } }) } as unknown as SupabaseClient;
     await expect(fetchPublicVisitsForOffice(bad, 1)).rejects.toThrow("boom");
+  });
+});
+
+describe("reportPublicNote", () => {
+  it("calls the report function and surfaces errors", async () => {
+    const rpc = vi.fn(async () => ({ data: null, error: null }));
+    await reportPublicNote({ rpc } as unknown as SupabaseClient, 7, "author-1", "spam");
+    expect(rpc).toHaveBeenCalledWith("report_public_note", {
+      p_office_id: 7,
+      p_author_id: "author-1",
+      p_reason: "spam",
+    });
+    const bad = { rpc: async () => ({ data: null, error: { message: "Sign in" } }) } as unknown as SupabaseClient;
+    await expect(reportPublicNote(bad, 7, "a")).rejects.toThrow("Sign in");
   });
 });

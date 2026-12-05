@@ -39,8 +39,8 @@ export default function PrivacyPage() {
               Analytics to count visits and see which parts are used: the pages
               you open, your device and browser type, roughly where you are
               (city level), and a few actions such as finishing the tour or
-              collecting a stamp. We do not send your name, email address,
-              notes or photos to Google Analytics.
+              collecting a stamp. We do not send your name, email address, notes
+              or photos to Google Analytics.
             </>,
             <>
               <strong>On your own device.</strong> Stamps you collect before
@@ -52,8 +52,12 @@ export default function PrivacyPage() {
         />
         <p>
           Your location is used only when you tap &quot;Near me&quot;. It is
-          worked out in your browser to sort the list and is not sent to us or
-          stored.
+          worked out on your device to sort the list and is not sent to us or
+          stored. If you switch on nearby stamp alerts in the Android app, the
+          app also checks your location in the background, on your device only,
+          to tell you when a post office is close. That is optional, you can
+          switch it off in your phone&apos;s settings, and the location is never
+          sent to us.
         </p>
       </LegalSection>
 
@@ -69,10 +73,28 @@ export default function PrivacyPage() {
         <LegalList
           items={[
             "Your notes and photos are private by default. Only you can see them.",
-            "If you choose Public on a visit, its note and photo can be shown to other people.",
+            "If you choose Public on a visit, its note, photo, visit date, your display name and your profile photo can be shown to other people, including people who are not signed in. Make the visit private again, or delete it, and it disappears.",
             "The person who runs this service can see account details and passport data in the database in order to keep it working.",
           ]}
         />
+      </LegalSection>
+
+      <LegalSection heading="Reporting public notes">
+        <p>
+          Every public note has a Report button. When you report a note, it is
+          hidden from you straight away, and we record who reported which note.
+          A note that three different people report is hidden from everyone
+          until we have looked at it. We may remove notes or photos that break
+          our terms, and close accounts that keep posting them. To report
+          something else, or to ask us to remove a note, email{" "}
+          <a
+            className="font-semibold text-focus underline"
+            href={`mailto:${CONTACT_EMAIL}`}
+          >
+            {CONTACT_EMAIL}
+          </a>
+          .
+        </p>
       </LegalSection>
 
       <LegalSection heading="Services we rely on">

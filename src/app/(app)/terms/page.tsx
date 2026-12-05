@@ -36,7 +36,7 @@ export default function TermsPage() {
             "You own the notes and photos you add.",
             "Only add photos and text you have the right to share, and nothing that is unlawful, abusive or reveals other people's private details.",
             "If you mark a visit Public, you allow us to show its note and photo to other people in the app.",
-            "We may remove content that breaks these terms.",
+            "Anyone can report a public note with the Report button. We may hide or remove content that breaks these terms, and close accounts that keep posting it.",
           ]}
         />
       </LegalSection>

@@ -95,6 +95,21 @@ export async function fetchPublicVisitsForOffice(
   }));
 }
 
+/** Reports a public note. The reporter stops seeing it at once; three reports hide it for everyone. */
+export async function reportPublicNote(
+  client: SupabaseClient,
+  officeId: number,
+  authorId: string,
+  reason = ""
+): Promise<void> {
+  const { error } = await client.rpc("report_public_note", {
+    p_office_id: officeId,
+    p_author_id: authorId,
+    p_reason: reason,
+  });
+  if (error) throw new Error(error.message);
+}
+
 /**
  * Records a first visit. If the user already has a visit for this office (for
  * example it was stamped on another device or tab), the existing row, with its

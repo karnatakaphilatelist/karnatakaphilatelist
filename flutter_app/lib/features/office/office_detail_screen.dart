@@ -14,6 +14,8 @@ import '../../core/in_app_review.dart';
 import '../../core/share.dart';
 import '../../core/states.dart';
 import '../../data/visits_remote_store.dart';
+import '../auth/sign_in_sheet.dart';
+import '../../data/auth_controller.dart' show SignInReason;
 import '../../data/visits_repository.dart';
 import '../../models/post_office.dart';
 import '../../models/visit.dart';
@@ -424,7 +426,7 @@ class _OfficeDetailPanelState extends State<OfficeDetailPanel> with SingleTicker
                       description: 'Stamp your passport here to be the first to share a tip or photo with other collectors.',
                     )
             else
-              for (var i = 0; i < notes.length; i++) _PublicNoteRow(note: notes[i], last: i == notes.length - 1),
+              for (var i = 0; i < notes.length; i++) _PublicNoteRow(note: notes[i], officeId: office.id, last: i == notes.length - 1),
           ],
         );
       },
@@ -795,10 +797,77 @@ class _ProximityWarning extends StatelessWidget {
   }
 }
 
-class _PublicNoteRow extends StatelessWidget {
+class _PublicNoteRow extends StatefulWidget {
   final PublicVisitNote note;
+  final int officeId;
   final bool last;
-  const _PublicNoteRow({required this.note, required this.last});
+  const _PublicNoteRow({required this.note, required this.officeId, required this.last});
+
+  @override
+  State<_PublicNoteRow> createState() => _PublicNoteRowState();
+}
+
+enum _ReportState { idle, asking, sent, failed }
+
+class _PublicNoteRowState extends State<_PublicNoteRow> {
+  _ReportState _report = _ReportState.idle;
+
+  PublicVisitNote get note => widget.note;
+  bool get last => widget.last;
+
+  Future<void> _sendReport() async {
+    try {
+      await VisitsRemoteStore(Supabase.instance.client).reportPublicNote(widget.officeId, note.userId);
+      if (mounted) setState(() => _report = _ReportState.sent);
+    } catch (_) {
+      if (mounted) setState(() => _report = _ReportState.failed);
+    }
+  }
+
+  Widget _reportControls() {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user?.id == note.userId) return const SizedBox.shrink();
+    const small = TextStyle(fontSize: 12, color: AppColors.muted);
+    switch (_report) {
+      case _ReportState.sent:
+        return const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text('Thanks. We will review this note and it is hidden for you now.', style: small),
+        );
+      case _ReportState.asking:
+      case _ReportState.failed:
+        return Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 4,
+          children: [
+            Text(_report == _ReportState.failed ? 'Could not send. Try again?' : 'Report this note as inappropriate?', style: small),
+            TextButton(
+              onPressed: _sendReport,
+              child: const Text('Report', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.postal)),
+            ),
+            TextButton(
+              onPressed: () => setState(() => _report = _ReportState.idle),
+              child: const Text('Cancel', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            ),
+          ],
+        );
+      case _ReportState.idle:
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(44, 44), padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+            onPressed: () {
+              if (user == null) {
+                showSignInSheet(context, reason: SignInReason.manual);
+              } else {
+                setState(() => _report = _ReportState.asking);
+              }
+            },
+            child: const Text('Report', style: TextStyle(fontSize: 12, color: AppColors.muted, decoration: TextDecoration.underline)),
+          ),
+        );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -856,6 +925,7 @@ class _PublicNoteRow extends StatelessWidget {
                             ),
                           ),
                   ),
+                _reportControls(),
               ],
             ),
           ),

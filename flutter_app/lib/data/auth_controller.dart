@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart' show LaunchMode;
 
 import '../core/password_validation.dart';
 import 'account_repository.dart';
@@ -45,7 +45,6 @@ enum SignInReason { manual, saveProgress, welcome }
 /// same project. Same per-file compile-time-const pattern as
 /// core/stamp_image.dart's SUPABASE_URL — not shared through a single env
 /// file, so this file's actual build-time dependency stays visible here.
-const String _googleWebClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
 
 class AuthController extends ChangeNotifier {
   final SupabaseClient _client;
@@ -82,25 +81,17 @@ class AuthController extends ChangeNotifier {
 
   /// False in builds made without GOOGLE_WEB_CLIENT_ID; the sign-in sheet
   /// then hides the Google button instead of showing one that always errors.
-  static bool get googleSignInConfigured => _googleWebClientId.isNotEmpty;
+  /// Google sign-in runs in the system browser through Supabase, exactly like the Capacitor app did,
+  /// so it needs no Google client ID in the build. The browser returns to the app through the
+  /// https://philatrail.com/auth/callback App Link, which Supabase already allows.
+  static bool get googleSignInConfigured => true;
 
   Future<void> signInWithGoogle() async {
-    if (_googleWebClientId.isEmpty) {
-      throw Exception(
-        'Google sign-in is not configured yet (missing GOOGLE_WEB_CLIENT_ID at build time).',
-      );
-    }
-    final googleUser = await GoogleSignIn(serverClientId: _googleWebClientId).signIn();
-    if (googleUser == null) return; // cancelled
-    final googleAuth = await googleUser.authentication;
-    final idToken = googleAuth.idToken;
-    if (idToken == null) {
-      throw Exception('Google sign-in did not return a token. Please try again.');
-    }
-    await _client.auth.signInWithIdToken(
-      provider: OAuthProvider.google,
-      idToken: idToken,
-      accessToken: googleAuth.accessToken,
+    await _client.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: 'https://philatrail.com/auth/callback',
+      authScreenLaunchMode: LaunchMode.externalApplication,
+      queryParams: {'prompt': 'select_account'},
     );
   }
 

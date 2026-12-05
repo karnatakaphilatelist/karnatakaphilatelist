@@ -130,31 +130,29 @@ class VisitsRemoteStore {
   /// "Anyone can read the profile behind a public visit" policy on profiles
   /// (both must be applied for other people's notes/names to come back).
   Future<List<PublicVisitNote>> fetchPublicVisitsForOffice(int officeId) async {
-    final rows = await _client
-        .from('visits')
-        .select('user_id, visited_at, note, photo_path, profile:profiles(full_name, avatar_url)')
-        .eq('post_office_id', officeId)
-        .eq('is_public', true)
-        .not('note', 'is', null)
-        .neq('note', '')
-        .order('visited_at', ascending: false);
+    // Same function the website uses: it returns only what the Public tab shows (never an email)
+    // and leaves out notes the signed-in person reported, or that three people reported.
+    final rows = await _client.rpc('public_notes_for_office', params: {'p_office_id': officeId});
     return (rows as List).map((r) {
       final row = r as Map<String, dynamic>;
-      // Supabase types the embed as a map for a to-one relation here, but
-      // treat an array the same way the web app does, just in case.
-      final rawProfile = row['profile'];
-      final profile = rawProfile is List
-          ? (rawProfile.isNotEmpty ? rawProfile.first as Map<String, dynamic>? : null)
-          : rawProfile as Map<String, dynamic>?;
       return PublicVisitNote(
         userId: row['user_id'] as String,
         visitedAt: row['visited_at'] as String,
         note: row['note'] as String? ?? '',
         photoPath: row['photo_path'] as String?,
-        authorName: profile?['full_name'] as String?,
-        authorAvatarUrl: profile?['avatar_url'] as String?,
+        authorName: row['full_name'] as String?,
+        authorAvatarUrl: row['avatar_url'] as String?,
       );
     }).toList();
+  }
+
+  /// Reports a public note (mirrors reportPublicNote in src/lib/visits/remote-store.ts).
+  Future<void> reportPublicNote(int officeId, String authorId, [String reason = '']) async {
+    await _client.rpc('report_public_note', params: {
+      'p_office_id': officeId,
+      'p_author_id': authorId,
+      'p_reason': reason,
+    });
   }
 }
 

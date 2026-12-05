@@ -122,7 +122,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     });
   }
 
-  void _setSheetOpen(bool open) => setState(() => _snap = open ? 1 : 0);
+  void _setSheetOpen(bool open) => setState(() => _snap = open ? 2 : 0);
 
   void _syncWatchedOffices(List<PostOffice> stateOffices, Set<int> visitedIds) {
     final signature = '${stateOffices.length}:${(visitedIds.toList()..sort()).join(",")}';
@@ -538,7 +538,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
                 const SizedBox(width: 12),
                 GestureDetector(
-                  onTap: () => _setSheetOpen(!_sheetOpen),
+                  onTap: () => _sheetOpen ? _pickState(stateController, states, stateCode) : _setSheetOpen(true),
                   child: Container(
                     height: 44,
                     padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -549,7 +549,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(_sheetOpen ? 'Show map' : 'Show list',
+                        // Open: the state name with a drop-down arrow, so the state can be switched with the list up.
+                        Text(
+                            _sheetOpen
+                                ? (states.where((s) => s.code == stateCode).firstOrNull?.name ?? stateName(stateCode))
+                                : 'Show list',
                             style: const TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w700, color: AppColors.ink)),
                         const SizedBox(width: 6),
                         ChevronDown20(size: 14, color: AppColors.ink, strokeWidth: 2.6, up: !_sheetOpen),

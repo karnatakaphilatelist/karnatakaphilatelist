@@ -63,15 +63,17 @@ class _IntroBannerState extends State<IntroBanner> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    if (_done) return widget.child;
+    // The child must stay at the same spot in the tree when the curtain goes. Returning it bare
+    // would rebuild WelcomeGate, which re-reads "onboarded" (already true by then) and skips the tour.
     return Stack(
       fit: StackFit.expand,
       children: [
         widget.child,
-        AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) => _Curtain(seconds: _c.value * _totalSeconds, total: widget.total, onSkip: _finish),
-        ),
+        if (!_done)
+          AnimatedBuilder(
+            animation: _c,
+            builder: (context, _) => _Curtain(seconds: _c.value * _totalSeconds, total: widget.total, onSkip: _finish),
+          ),
       ],
     );
   }

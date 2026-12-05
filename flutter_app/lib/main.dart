@@ -15,7 +15,7 @@ import 'widgets/glass_card.dart' show loadLiteMode;
 
 /// Same Supabase project the web app uses (src/lib/supabase/public.ts) —
 /// read via --dart-define so the anon key isn't hardcoded into source,
-/// matching the MAPTILER_KEY pattern in core/map_tiles.dart. Get the actual
+/// matching the pattern used elsewhere. Get the actual
 /// values from `mcp__Supabase__get_project_url` / `get_publishable_keys`, or
 /// from the same place the web app's NEXT_PUBLIC_SUPABASE_URL/ANON_KEY come
 /// from (these are the public/anon values, not service-role secrets).

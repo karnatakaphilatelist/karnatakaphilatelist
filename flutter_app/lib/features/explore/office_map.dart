@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:vector_map_tiles/vector_map_tiles.dart';
+import 'package:vector_map_tiles_pmtiles/vector_map_tiles_pmtiles.dart';
 import 'package:latlong2/latlong.dart' as ll;
 
 import '../../core/cluster.dart';
@@ -36,7 +38,13 @@ class _OfficeMapState extends State<OfficeMap> {
   double _zoom = 5;
   bool _hasFitted = false;
 
-  int _tileErrors = 0;
+  // Opened once per map. A failure (offline, file moved) switches the app to the raster fallback.
+  late final Future<PmTilesVectorTileProvider> _vectorProvider = PmTilesVectorTileProvider.fromSource(vectorTilesUrl)
+    ..catchError((Object _) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => tilesRefused.value = true);
+      return Future<PmTilesVectorTileProvider>.error(StateError('vector tiles unavailable'));
+    });
+  final _vectorTheme = ProtomapsThemes.lightV4();
 
   // Karnataka-ish starting view, matching MAP_START_CENTER/MAP_START_ZOOM.
   static const _startCenter = ll.LatLng(22.5, 79);
@@ -56,15 +64,6 @@ class _OfficeMapState extends State<OfficeMap> {
   }
 
   List<OfficeWithStatus> get _located => widget.offices.where((o) => o.hasCoordinates).toList();
-
-  /// A handful of tiles always fail on a flaky connection, so only a sustained
-  /// run of failures counts as MapTiler refusing us.
-  void _onTileError(TileImage tile, Object error, StackTrace? stackTrace) {
-    if (tilesRefused.value || ++_tileErrors < 8) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) tilesRefused.value = true;
-    });
-  }
 
   @override
   void didUpdateWidget(OfficeMap oldWidget) {
@@ -186,15 +185,28 @@ class _OfficeMapState extends State<OfficeMap> {
         },
       ),
       children: [
-        TileLayer(
-          // Keyed on the URL so swapping to the fallback actually reloads.
-          key: ValueKey(tiles.urlTemplate),
-          urlTemplate: tiles.urlTemplate,
-          userAgentPackageName: 'app.vinvi.philatrail',
-          maxZoom: tiles.maxZoom,
-          tileProvider: NetworkTileProvider(headers: tileHeaders),
-          errorTileCallback: tilesRefused.value ? null : _onTileError,
-        ),
+        if (tilesRefused.value)
+          TileLayer(
+            urlTemplate: tiles.urlTemplate,
+            userAgentPackageName: 'app.vinvi.philatrail',
+            maxZoom: tiles.maxZoom,
+            tileProvider: NetworkTileProvider(headers: tileHeaders),
+          )
+        else
+          FutureBuilder<PmTilesVectorTileProvider>(
+            future: _vectorProvider,
+            builder: (context, snapshot) {
+              final provider = snapshot.data;
+              if (provider == null) return const SizedBox.shrink();
+              return VectorTileLayer(
+                theme: _vectorTheme,
+                tileProviders: TileProviders({'protomaps': provider}),
+                maximumZoom: tiles.maxZoom,
+                // The file holds tiles to zoom 11; closer in, the layer redraws those at a larger scale.
+                fileCacheTtl: const Duration(days: 30),
+              );
+            },
+          ),
         MarkerLayer(
           markers: [
             for (final cluster in clusters)

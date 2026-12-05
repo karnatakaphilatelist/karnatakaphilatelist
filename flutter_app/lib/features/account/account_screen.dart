@@ -18,7 +18,7 @@ import 'edit_profile_screen.dart';
 import 'set_password_screen.dart';
 
 const _webBase = 'https://philatrail.com';
-const _contactEmail = 'karnatakaphilatelist@gmail.com';
+const _contactEmail = 'philatrail@gmail.com';
 const _kicker = TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700, letterSpacing: 12 * 0.18, color: AppColors.muted);
 
 /// Port of src/components/auth/AccountView.tsx (+ SupportProjectSection.tsx).
@@ -114,6 +114,13 @@ class AccountScreen extends StatelessWidget {
                         ],
                       ),
               ),
+              const SizedBox(height: 16),
+              _RowGroup(children: [
+                _Row(
+                  label: 'Please share your feedback',
+                  onTap: () => launchUrl(Uri.parse('mailto:$_contactEmail?subject=Philatrail%20feedback')),
+                ),
+              ]),
               const SizedBox(height: 16),
               _RowGroup(children: [
                 if (user != null)

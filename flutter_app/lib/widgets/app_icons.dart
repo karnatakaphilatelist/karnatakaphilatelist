@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// look-alike.
 enum AppIcon {
   search('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+  plus('<path d="M12 5v14M5 12h14"/>'),
   mail('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
   flag('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'),
   check('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),

@@ -28,3 +28,18 @@ Future<ShareOutcome> shareText({required String text, String? subject}) async {
     return ShareOutcome.failed;
   }
 }
+
+/// Port of officeSlug/officePath in src/lib/seo.ts: the address of an office's public page, e.g. "agumbe-so-577411".
+String officeSlug({required String name, String? pincode, required int id}) {
+  final base = name
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+      .replaceAll(RegExp(r'^-+|-+$'), '');
+  final slug = base.isEmpty ? 'post-office' : base;
+  final tail = (pincode == null || pincode.isEmpty) ? '$id' : pincode;
+  return '$slug-$tail';
+}
+
+/// What gets shared for any office. The same for stamped and unstamped, so it never reveals the sharer's progress.
+String officeShareText({required String name, String? pincode, required int id}) =>
+    'Check out $name https://philatrail.com/offices/${officeSlug(name: name, pincode: pincode, id: id)}?ref=share';

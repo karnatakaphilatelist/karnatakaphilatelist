@@ -177,6 +177,7 @@ class ExploreSearchBar extends StatelessWidget {
                   controller: controller,
                   onChanged: onChanged,
                   textInputAction: TextInputAction.search,
+                  autocorrect: false,
                   cursorColor: AppColors.ink,
                   style: const TextStyle(fontSize: 16, height: 1.5, color: AppColors.ink),
                   decoration: const InputDecoration(
@@ -184,9 +185,35 @@ class ExploreSearchBar extends StatelessWidget {
                     hintStyle: TextStyle(fontSize: 16, height: 1.5, color: AppColors.muted),
                     border: InputBorder.none,
                     isCollapsed: true,
-                    contentPadding: EdgeInsets.fromLTRB(56, 0, 56, 0),
+                    contentPadding: EdgeInsets.fromLTRB(56, 0, 96, 0),
                   ),
                 ),
+              ),
+            ),
+            // A clear button whenever there is text, so a search never has to be deleted letter by letter.
+            Positioned(
+              right: 56,
+              top: 8,
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (context, value, _) => value.text.isEmpty
+                    ? const SizedBox.shrink()
+                    : Semantics(
+                        button: true,
+                        label: 'Clear search',
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            controller.clear();
+                            onChanged('');
+                          },
+                          child: const SizedBox(
+                            width: 44,
+                            height: 40,
+                            child: Center(child: AppIconView(AppIcon.close, size: 18, color: AppColors.muted, strokeWidth: 2.6)),
+                          ),
+                        ),
+                      ),
               ),
             ),
             const Positioned(right: 8, top: 8, child: AccountAvatarButton()),

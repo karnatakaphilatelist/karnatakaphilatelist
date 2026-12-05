@@ -220,6 +220,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
     if (chosen != null && chosen != current) {
       hapticSelect();
+      // A search left over from another state would show an empty list.
+      _searchController.clear();
+      setState(() => _query = '');
       stateController.choose(chosen);
     }
   }

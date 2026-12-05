@@ -103,10 +103,9 @@ class _OfficeDetailPanelState extends State<OfficeDetailPanel> with SingleTicker
   }
 
   Future<void> _share() async {
-    final where = widget.stateName != null ? ' in ${widget.stateName}' : '';
     final result = await shareText(
-      text: 'I just stamped ${office.name}$where on Philatrail. https://philatrail.com',
-      subject: 'Philatrail',
+      text: officeShareText(name: office.name, pincode: office.pincode, id: office.id),
+      subject: office.name,
     );
     if (result == ShareOutcome.failed && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not share. Please try again.')));
@@ -358,8 +357,9 @@ class _OfficeDetailPanelState extends State<OfficeDetailPanel> with SingleTicker
   }
 
   Widget _notes(Visit? visit) {
+    final hasContent = visit != null && (visit.note.isNotEmpty || visit.photoPath != null);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (visit == null)
           const _EmptyState(
@@ -367,91 +367,67 @@ class _OfficeDetailPanelState extends State<OfficeDetailPanel> with SingleTicker
             title: 'No notes yet',
             description: 'Visit this office and stamp your passport to start adding notes and photos.',
           )
-        else if (visit.note.isNotEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColors.ink.withValues(alpha: 0.02),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.ink.withValues(alpha: 0.06)),
-            ),
-            child: Text(visit.note, style: const TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.ink)),
-          )
-        else
-          const _EmptyState(
+        else if (!hasContent)
+          _EmptyState(
             icon: AppIcon.note,
-            title: 'No notes yet',
-            description: 'Add a note or photo from your visit — only you can see it unless you make it public.',
-          ),
-        if (visit != null)
-          GestureDetector(
-            onTap: _editVisit,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                (visit.note.isNotEmpty || visit.photoPath != null) ? 'Edit note & photo' : 'Add a note',
-                style: const TextStyle(fontSize: 13, height: 1.5, fontWeight: FontWeight.w600, color: _linkBlue),
+            title: 'Add a note',
+            description: 'Add a note or photo from your visit. Only you can see it unless you make it public.',
+            onAdd: _editVisit,
+          )
+        else ...[
+          _OutlineAction(icon: AppIcon.plus, label: 'Edit note & photo', color: _linkBlue, onTap: _editVisit),
+          if (visit.note.isNotEmpty)
+            Container(
+              margin: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.ink.withValues(alpha: 0.02),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.ink.withValues(alpha: 0.06)),
               ),
+              child: Text(visit.note, style: const TextStyle(fontSize: 14, height: 21 / 14, color: AppColors.ink)),
             ),
-          ),
+        ],
       ],
     );
   }
 
   Widget _public(bool visited) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FutureBuilder<List<PublicVisitNote>>(
-          future: _publicNotes,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Text('Loading public notes…', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 20 / 14, color: AppColors.muted)),
-              );
-            }
-            final notes = snapshot.data ?? const <PublicVisitNote>[];
-            if (notes.isEmpty) {
-              return const _EmptyState(
-                icon: AppIcon.globe,
-                title: 'No public notes yet',
-                description: 'Tips and photos other collectors choose to share publicly will show up here.',
-              );
-            }
-            return Column(children: [
+    return FutureBuilder<List<PublicVisitNote>>(
+      future: _publicNotes,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Text('Loading public notes…', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 20 / 14, color: AppColors.muted)),
+          );
+        }
+        final notes = snapshot.data ?? const <PublicVisitNote>[];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (visited && notes.isNotEmpty) ...[
+              _OutlineAction(icon: AppIcon.globe, label: 'Write a public note', color: AppColors.postal, onTap: _editVisit),
+              const SizedBox(height: 12),
+            ],
+            if (notes.isEmpty)
+              visited
+                  ? _EmptyState(
+                      icon: AppIcon.globe,
+                      title: 'Add a public note',
+                      description: 'Be the first to share a tip or photo about this office with other collectors.',
+                      onAdd: _editVisit,
+                    )
+                  : const _EmptyState(
+                      icon: AppIcon.globe,
+                      title: 'No public notes yet',
+                      description: 'Stamp your passport here to be the first to share a tip or photo with other collectors.',
+                    )
+            else
               for (var i = 0; i < notes.length; i++) _PublicNoteRow(note: notes[i], last: i == notes.length - 1),
-            ]);
-          },
-        ),
-        if (visited)
-          GestureDetector(
-            onTap: _editVisit,
-            child: Container(
-              margin: const EdgeInsets.only(top: 12),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: AppColors.ink.withValues(alpha: 0.1), width: 1.5),
-              ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AppIconView(AppIcon.globe, size: 16, color: AppColors.postal),
-                  SizedBox(width: 6),
-                  Text('Write a public note', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.postal)),
-                ],
-              ),
-            ),
-          )
-        else
-          const Padding(
-            padding: EdgeInsets.only(top: 12),
-            child: Text('Stamp your passport here to write a public note.',
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
-          ),
-      ],
+          ],
+        );
+      },
     );
   }
 
@@ -483,6 +459,10 @@ class _OfficeDetailPanelState extends State<OfficeDetailPanel> with SingleTicker
                     controller.togglePlanned(office.id);
                   },
                 ),
+              if (!visited) ...[
+                const SizedBox(width: 12),
+                _RoundAction(icon: AppIcon.share, label: 'Share', onTap: _share),
+              ],
               if (office.hasCoordinates) ...[
                 const SizedBox(width: 12),
                 _RoundAction(icon: AppIcon.navigation, label: 'Route', onTap: _openDirections),
@@ -648,11 +628,46 @@ class _TabBar extends StatelessWidget {
   }
 }
 
+/// The pill-shaped outline button used for "Edit note & photo" and "Write a public note".
+class _OutlineAction extends StatelessWidget {
+  final AppIcon icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  const _OutlineAction({required this.icon, required this.label, required this.color, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: AppColors.ink.withValues(alpha: 0.1), width: 1.5),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AppIconView(icon, size: 16, color: color, strokeWidth: 2.2),
+            const SizedBox(width: 6),
+            Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _EmptyState extends StatelessWidget {
   final AppIcon icon;
   final String title;
   final String description;
-  const _EmptyState({required this.icon, required this.title, required this.description});
+  /// When set, the icon becomes a round add button and the title is its label.
+  final VoidCallback? onAdd;
+  const _EmptyState({required this.icon, required this.title, required this.description, this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -660,13 +675,31 @@ class _EmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: Column(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: AppColors.ink.withValues(alpha: 0.04), shape: BoxShape.circle),
-            child: AppIconView(icon, size: 28, color: AppColors.muted, strokeWidth: 1.5),
-          ),
+          onAdd != null
+              ? Semantics(
+                  button: true,
+                  label: title,
+                  child: GestureDetector(
+                    onTap: onAdd,
+                    child: Container(
+                      width: 56,
+                      height: 56,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.postalTop, AppColors.postal]),
+                      ),
+                      child: const AppIconView(AppIcon.plus, size: 28, color: Colors.white, strokeWidth: 2.4),
+                    ),
+                  ),
+                )
+              : Container(
+                  width: 56,
+                  height: 56,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: AppColors.ink.withValues(alpha: 0.04), shape: BoxShape.circle),
+                  child: AppIconView(icon, size: 28, color: AppColors.muted, strokeWidth: 1.5),
+                ),
           const SizedBox(height: 12),
           Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.ink)),
           const SizedBox(height: 4),

@@ -49,6 +49,38 @@ const FORUM_PPC_KARNATAKA: Source = {
   label: "Indian Philatelists' Forum: Karnataka's pictorial cancellations",
   url: "https://indianphilately.net/ppckar.html",
 };
+const INDIA_POST_PDA: Source = {
+  label: "India Post: Philatelic Deposit Account",
+  url: "https://app.indiapost.gov.in/enterpriseportal/stamps/philatelic-deposit-account",
+};
+const KPS_HISTORY: Source = {
+  label: "Karnataka Philatelic Society: history",
+  url: "https://www.karphil.in/history.html",
+};
+const PPC_HANDBOOK_REVIEW: Source = {
+  label: "Rainbow Stamp Club: review of the Handbook of Permanent Pictorial Cancellations of India",
+  url: "https://rainbowstampclub.blogspot.com/2022/07/book-review-handbook-of-permanent.html",
+};
+const PPC_GUIDE_2020: Source = {
+  label: "Ananthapuri Stamp Bulletin, November 2020: Guide to Permanent Pictorial Cancellations of India",
+  url: "https://philately.lk/wp-content/uploads/2025/06/Bulletin-057-NOV-2020.pdf",
+};
+const TN_POST_BUREAUS: Source = {
+  label: "Tamil Nadu Postal Circle: philatelic bureaus and PPC lists",
+  url: "https://tamilnadupost.cept.gov.in/philatelic-bureaus.php",
+};
+const DT_NEXT_TN_PASSPORT: Source = {
+  label: "DT Next: A passport to explore Tamil Nadu",
+  url: "https://www.dtnext.in/news/chennai/a-passport-to-explore-tamil-nadu",
+};
+const LIVE_CHENNAI_TN_PASSPORT: Source = {
+  label: "Live Chennai: Tamil Nadu Philately Passport",
+  url: "https://www.livechennai.com/detailnews.asp?newsid=84420",
+};
+const SIPA_BIO: Source = {
+  label: "Indian Philatelists' Forum: founding of the South India Philatelists' Association",
+  url: "https://indianphilately.net/madanmohandasbio.html",
+};
 const DECCAN_HERALD_PPC: Source = {
   label: "Deccan Herald: Permanent pictorial cancellations draw attention",
   url: "https://www.deccanherald.com/india/karnataka/permanent-pictorial-cancellations-draw-attention-2219447",
@@ -70,8 +102,8 @@ export const ARTICLES: Article[] = [
   {
     slug: "what-is-philately",
     title: "What is philately?",
-    summary: "The hobby behind the passport, in two minutes.",
-    minutes: 2,
+    summary: "The hobby behind the passport, and how it works in India.",
+    minutes: 3,
     blocks: [
       {
         type: "p",
@@ -92,12 +124,35 @@ export const ARTICLES: Article[] = [
           "First Day Covers, with brochures that explain each new stamp.",
           "Collectors' packs, one for each year.",
           "Miniature or souvenir sheets, which come out now and then.",
+          "Postmarks, including Permanent Pictorial Cancellations (PPCs).",
         ],
+      },
+      { type: "h2", text: "How the hobby works in India" },
+      {
+        type: "p",
+        text: "India Post runs philatelic bureaus and counters, mostly at head post offices, that sell collectors' items and open Philatelic Deposit Accounts. These accounts have existed at the bureaus since 1 August 1965. Collectors also join societies. The Philatelic Society of India dates from 1897. The Karnataka Philatelic Society in Bengaluru was founded in 1975 and registered in 1976. The South India Philatelists' Association in Chennai was formed in 1956.",
+      },
+      { type: "h2", text: "Permanent Pictorial Cancellations" },
+      {
+        type: "p",
+        text: "A PPC is a postmark with a picture of a local landmark, kept at one particular post office. You buy a stamp there, stick it on a card or cover, and ask the counter for the pictorial cancellation. Karnataka and Tamil Nadu both have PPC trails.",
+      },
+      {
+        type: "ul",
+        items: [
+          "Karnataka: the Karnataka Postal Circle sells a Philately Passport with space for each office's cancellation. It is sold in person at the Philatelic Bureau of Bengaluru GPO and at the head post offices in Mysuru, Mangaluru and Belagavi.",
+          "Tamil Nadu: the Tamil Nadu Postal Circle launched its own Philately Passport on 28 October 2026, priced at Rs 650, for 58 PPCs. It followed Karnataka's. The circle also publishes its running list of PPCs on its website.",
+        ],
+      },
+      { type: "h2", text: "Books on PPCs" },
+      {
+        type: "p",
+        text: "Members of the Karnataka Philatelic Society have written the standard reference books on PPCs. In 2020, Sushil Mehra and K. Chaitanya Dev published the Guide to Permanent Pictorial Cancellations of India, covering more than 240 PPCs. In July 2022 their Handbook of Permanent Pictorial Cancellations of India, 340 pages with a state-wise index, was released at a joint meeting of the Karnataka Philatelic Society and the Royal Philatelic Society London, Bangalore Chapter. It covers Tamil Nadu as well as Karnataka. The Karnataka Postal Circle has also brought out its own handbooks of the state's PPCs.",
       },
       { type: "h2", text: "How people start" },
       {
         type: "p",
-        text: "You do not need to buy anything rare. Used stamps arrive on the letters you receive, and local philatelists and pen-friends can help you find more. In Karnataka there is now an even simpler way to begin: a booklet that sends you to 100 post offices.",
+        text: "You do not need to buy anything rare. Used stamps arrive on the letters you receive, and local philatelists and pen-friends can help you find more. In Karnataka and Tamil Nadu there is now an even simpler way to begin: a booklet that sends you to the post offices on its list.",
       },
       {
         type: "link",
@@ -105,7 +160,18 @@ export const ARTICLES: Article[] = [
         href: "/karnataka-philately-passport",
       },
     ],
-    sources: [INDIA_POST_PHILATELY, INDIA_POST_HISTORY],
+    sources: [
+      INDIA_POST_PHILATELY,
+      INDIA_POST_HISTORY,
+      INDIA_POST_PDA,
+      KPS_HISTORY,
+      SIPA_BIO,
+      PPC_HANDBOOK_REVIEW,
+      PPC_GUIDE_2020,
+      TN_POST_BUREAUS,
+      DT_NEXT_TN_PASSPORT,
+      LIVE_CHENNAI_TN_PASSPORT,
+    ],
     next: {
       label: "Next: stamp or postmark?",
       href: "/learn/stamp-or-postmark",

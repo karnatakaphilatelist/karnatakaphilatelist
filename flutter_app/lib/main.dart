@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -21,12 +24,26 @@ import 'widgets/glass_card.dart' show loadLiteMode;
 /// from (these are the public/anon values, not service-role secrets).
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
-    await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
-  }
-  await loadLiteMode();
-  runApp(const PhilatrailApp());
+  // A stray async error (a dropped connection, a plugin hiccup) must never take the app down.
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    FlutterError.onError = (details) => debugPrint('FlutterError: ${details.exceptionAsString()}');
+    PlatformDispatcher.instance.onError = (error, stack) {
+      debugPrint('Uncaught: $error');
+      return true;
+    };
+    if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
+      try {
+        await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseAnonKey);
+      } catch (e) {
+        debugPrint('Supabase init failed: $e');
+      }
+    }
+    try {
+      await loadLiteMode();
+    } catch (_) {}
+    runApp(const PhilatrailApp());
+  }, (error, stack) => debugPrint('Uncaught zone error: $error'));
 }
 
 class PhilatrailApp extends StatefulWidget {
@@ -46,11 +63,15 @@ class _PhilatrailAppState extends State<PhilatrailApp> {
   void initState() {
     super.initState();
     if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
-      final client = Supabase.instance.client;
-      _visitsController = VisitsController(client);
-      _stateController = StateController();
-      _officesController = OfficesController(client);
-      _authController = AuthController(client);
+      try {
+        final client = Supabase.instance.client;
+        _visitsController = VisitsController(client);
+        _stateController = StateController();
+        _officesController = OfficesController(client);
+        _authController = AuthController(client);
+      } catch (e) {
+        debugPrint('Supabase unavailable: $e');
+      }
     }
   }
 

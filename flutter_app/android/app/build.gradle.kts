@@ -74,6 +74,8 @@ android {
             // load by reflection, which crashes release builds only. Size cost is small.
             isMinifyEnabled = false
             isShrinkResources = false
+            // Native (engine) symbols go into the bundle so Play can read native crashes.
+            ndk.debugSymbolLevel = "SYMBOL_TABLE"
             signingConfig =
                 if (System.getenv("KEYSTORE_FILE") != null) {
                     signingConfigs.getByName("release")

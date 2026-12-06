@@ -23,7 +23,8 @@ Future<void> showSignInSheet(BuildContext context, {required SignInReason reason
   return showGeneralDialog<void>(
     context: context,
     useRootNavigator: true,
-    barrierDismissible: true,
+    // The first-run sign-in has to be completed: no guest option, no close button, no tap-outside or Back.
+    barrierDismissible: reason != SignInReason.welcome,
     barrierLabel: 'Close',
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 250),
@@ -46,7 +47,7 @@ Future<void> showSignInSheet(BuildContext context, {required SignInReason reason
     },
     pageBuilder: (sheetContext, _, __) => Align(
       alignment: Alignment.bottomCenter,
-      child: _SignInSheet(auth: auth, reason: reason),
+      child: PopScope(canPop: reason != SignInReason.welcome, child: _SignInSheet(auth: auth, reason: reason)),
     ),
   ).whenComplete(auth.closeSignIn);
 }
@@ -279,11 +280,14 @@ class _SignInSheetState extends State<_SignInSheet> {
               else
                 const Text('PHILATRAIL',
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12, height: 16 / 12, letterSpacing: 12 * 0.22)),
-              _HeroIconButton(
-                icon: const AppIconView(AppIcon.close, size: 16, color: Colors.white, strokeWidth: 2.8),
-                label: 'Close',
-                onTap: () => Navigator.of(context).pop(),
-              ),
+              if (widget.reason != SignInReason.welcome)
+                _HeroIconButton(
+                  icon: const AppIconView(AppIcon.close, size: 16, color: Colors.white, strokeWidth: 2.8),
+                  label: 'Close',
+                  onTap: () => Navigator.of(context).pop(),
+                )
+              else
+                const SizedBox(width: 40, height: 40),
             ],
           ),
         ),
@@ -395,17 +399,7 @@ class _SignInSheetState extends State<_SignInSheet> {
           ],
           if (widget.reason == SignInReason.welcome) ...[
             const SizedBox(height: 12),
-            GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
-              child: Container(
-                height: 48,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.ink.withValues(alpha: 0.25), width: 1.5)),
-                child: const Text('Explore as a guest', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.ink)),
-              ),
-            ),
-            const SizedBox(height: 4),
-            const Text('No account needed. Sign in any time from the Account tab.',
+            const Text('Stamps you collected before signing in are kept on this phone and added to your passport as soon as you sign in.',
                 textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 18 / 12, color: AppColors.muted)),
           ] else ...[
             const SizedBox(height: 4),

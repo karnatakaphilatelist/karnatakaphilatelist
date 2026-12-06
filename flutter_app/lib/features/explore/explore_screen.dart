@@ -138,6 +138,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   Future<void> _markVisited(int officeId, int collectedBefore, int total) async {
     final visits = visitsControllerOf(context);
+    // Stamping needs an account. Stamps made earlier as a guest stay on the device and merge on sign-in.
+    if (authControllerOf(context).user == null && !visits.visits.containsKey(officeId)) {
+      showSignInSheet(context, reason: SignInReason.manual);
+      return;
+    }
     final saved = await visits.markVisited(officeId);
     if (!saved || !mounted) return;
     hapticCollect();

@@ -21,10 +21,10 @@ class _Step {
 }
 
 const _steps = [
-  _Step('Find it.', 'A post office near you',
-      'Open the map and spot a post office close by. Green pins are places you have already stamped.', _Mark.pin),
+  _Step('Find it.', 'PPC post offices everywhere',
+      'Open the map and find the PPC post offices across Karnataka and Tamil Nadu. Green pins are the ones you have already stamped.', _Mark.pin),
   _Step('Visit it.', 'Go in person',
-      'Visit the post office, ask for the postmark, then tap Stamp it. Add a note or photo if you like.', _Mark.check),
+      'Visit the post office and ask for the postmark. Paste a stamp in your Philately Passport book and get it cancelled. Then tap Stamp it in Philatrail, and add a note or photo if you like.', _Mark.check),
   _Step('Stamp it.', 'Fill your passport', 'Each stamp lands in your passport. Watch your count grow, one post office at a time.', _Mark.book),
 ];
 

@@ -39,6 +39,11 @@ class OutletsBlock extends Block {
   const OutletsBlock();
 }
 
+/// Where the Tamil Nadu booklet is sold (port of TN_BOOKLET_OUTLETS).
+class TnOutletsBlock extends Block {
+  const TnOutletsBlock();
+}
+
 /// The Bengaluru GPO Philatelic Bureau (BOOKLET_OUTLETS[0]).
 class BureauBlock extends Block {
   const BureauBlock();
@@ -130,6 +135,15 @@ const bookletOutlets = [
     email: 'belagaviho@indiapost.gov.in',
     phone: '0831 242 4897',
   ),
+];
+
+/// Tamil Nadu bureaus: map link only (no phone/email verified).
+const tnBookletOutlets = [
+  (name: 'Chennai: Anna Road Head Post Office', note: 'Philatelic Bureau, Anna Salai, Chennai. The booklet was launched at Chennai GPO.', mapQuery: 'Anna Road Head Post Office Philatelic Bureau Chennai'),
+  (name: 'Coimbatore Head Post Office', note: 'Philatelic Bureau, Coimbatore', mapQuery: 'Coimbatore Head Post Office'),
+  (name: 'Madurai Head Post Office', note: 'Philatelic Bureau, Madurai', mapQuery: 'Madurai Head Post Office'),
+  (name: 'Tiruchirappalli Head Post Office', note: 'Philatelic Bureau, Tiruchirappalli (Trichy)', mapQuery: 'Tiruchirappalli Head Post Office'),
+  (name: 'Puducherry Head Post Office', note: 'Philatelic Bureau, Puducherry', mapQuery: 'Puducherry Head Post Office'),
 ];
 
 final bureau = bookletOutlets[0];
@@ -258,13 +272,18 @@ final List<Article> articles = [
   Article(
     slug: 'get-the-booklet',
     title: 'Where to get the booklet',
-    summary: 'Four places that sell it, and who to ask first.',
+    summary: 'Where each state sells its Philately Passport, and who to ask first.',
     minutes: 2,
     blocks: const [
-      ParagraphBlock('The booklet costs about ₹600 and is sold by Karnataka Postal Circle. It was reported on sale at these four post offices. Copies have sold out within hours in past rounds, according to news reports, so call or write before you travel.'),
+      ParagraphBlock('Each state has its own booklet, sold by its own Postal Circle. You cannot buy either online. Copies have sold out in past rounds, according to news reports, so call or write before you travel.'),
+      HeadingBlock('Karnataka'),
+      ParagraphBlock('The Karnataka booklet costs about ₹600 and was reported on sale at these four post offices.'),
       OutletsBlock(),
-      HeadingBlock('Who to ask'),
+      HeadingBlock('Who to ask in Karnataka'),
       BureauBlock(),
+      HeadingBlock('Tamil Nadu'),
+      ParagraphBlock('The Tamil Nadu booklet costs ₹650, covers 58 PPCs, and went on sale on 19 October 2026 at the philatelic bureaus at these five head post offices. Call the office before you go, because stock and price can change.'),
+      TnOutletsBlock(),
       LinkBlock('See the district-by-district list of all 100 offices', '/offices'),
     ],
     sources: const [_newsKarnataka, _theWeek],

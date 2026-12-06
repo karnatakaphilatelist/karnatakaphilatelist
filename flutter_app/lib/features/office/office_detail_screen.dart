@@ -1074,6 +1074,10 @@ class OfficeDetailScreen extends StatelessWidget {
               total: stateOffices.length,
               stateName: stateName(office.state),
               onMarkVisited: (id) async {
+                if (Supabase.instance.client.auth.currentUser == null && !controller.visits.containsKey(id)) {
+                  showSignInSheet(context, reason: SignInReason.manual);
+                  return;
+                }
                 final saved = await controller.markVisited(id);
                 if (!saved || !context.mounted) return;
                 hapticCollect();

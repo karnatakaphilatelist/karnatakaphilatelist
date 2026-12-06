@@ -45,7 +45,6 @@ class _GuestSignInNudgeState extends State<GuestSignInNudge> {
     final auth = authControllerOf(context);
     final prefs = await SharedPreferences.getInstance();
     if (!mounted || auth.user != null) return;
-    if (prefs.getBool(StorageKeys.welcomePrompted) ?? false) return;
     Future<void> attempt() async {
       if (!mounted || _shown || auth.user != null) return;
       // Never interrupt the walkthrough (when replayed) or another sheet/dialog.
@@ -58,7 +57,7 @@ class _GuestSignInNudgeState extends State<GuestSignInNudge> {
       if (mounted) showSignInSheet(context, reason: SignInReason.welcome);
     }
 
-    _welcomeTimer = Timer(const Duration(seconds: 10), attempt);
+    _welcomeTimer = Timer(const Duration(seconds: 2), attempt);
   }
 
   /// Called from build() each time the visits count changes — cheap and

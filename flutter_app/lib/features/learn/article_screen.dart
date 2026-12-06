@@ -246,6 +246,7 @@ class _BlockView extends StatelessWidget {
           ),
         ),
       OutletsBlock() => _OutletsView(),
+      TnOutletsBlock() => _TnOutletsView(),
       BureauBlock() => _BureauView(),
       LinkBlock(:final text, :final href) => Padding(
           padding: const EdgeInsets.only(top: 12),
@@ -297,6 +298,42 @@ class _OutletsView extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text('${outlet.phone} · ${outlet.email}', style: const TextStyle(fontSize: 12, height: 16 / 12, color: AppColors.muted)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TnOutletsView extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        children: [
+          for (final (i, outlet) in tnBookletOutlets.indexed)
+            Container(
+              width: double.infinity,
+              margin: EdgeInsets.only(top: i == 0 ? 0 : 12),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(16)),
+              foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x2E8C6428), width: 1.5)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(outlet.name, style: const TextStyle(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                  Text(outlet.note, style: const TextStyle(fontSize: 14, height: 20 / 14, color: AppColors.muted)),
+                  const SizedBox(height: 12),
+                  _OutlineButton(
+                    label: 'Directions',
+                    onTap: () => launchUrl(
+                      Uri.parse('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(outlet.mapQuery)}'),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                  ),
                 ],
               ),
             ),
